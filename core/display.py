@@ -1,201 +1,704 @@
-#  _____                              _       
-# |_   _|                            (_)      
-#   | |  _ __  ___  ___  _ __ ___  _ _  __ _ 
+#  _____                              _
+# |_   _|                            (_)
+#   | |  _ __  ___  ___  _ __ ___  _ _  __ _
 #   | | | '_ \/ __|/ _ \| '_ ` _ \| | |/ _` |
 #  _| |_| | | \__ \ (_) | | | | | | | | (_| |
 # |_____|_| |_|___/\___/|_| |_| |_|_|_|\__,_|
 #
-#        S E R V I C E S
-#
 # Insomnia Multitool - Developed by Insomnia Services
-# Discord: https://discord.gg/officialinsomnia
+# GitHub: https://github.com/glockinhand394/insomnia-multitool
 
 import os
 import sys
-import time
-import json
-import random
 import shutil
-from core.themes import INSOMNIA_ASCII, THEMES
-from core.modern_ui import ModernUI
-
-user = os.environ.get('USERNAME', 'Unknown') if os.name == 'nt' else os.environ.get('USER', 'Unknown')
-def get_config():
-    try:
-        if os.path.exists("core/config.json"):
-            with open("core/config.json", "r") as f:
-                return json.load(f)
-    except:
-        pass
-    return {}
+import re
 
 try:
-    import pystyle
-    from pystyle import Center, System
+    import psutil
 except ImportError:
-    print("Please install pystyle: pip install pystyle")
-    sys.exit(1)
+    psutil = None
 
-class Colors(pystyle.Colors):
-    pass
+from core.display import Theme, Colorate, Colors, clr, get_config
+from core.themes import INSOMNIA_ASCII
 
-class Colorate:
+
+PAGES = [
+    {
+        "title": "DISCORD TOOLS",
+        "description": "API operations, token utilities, and guild management",
+        "tools": [
+            ("1", "Webhook Tools", "Spam or delete Discord webhooks"),
+            ("2", "Token Tools", "Information, token login & rotation"),
+            ("3", "Nitro Generator", "Multi-threaded Discord Nitro gift generator"),
+            ("4", "Server Info", "Retrieve detailed guild information from invite link"),
+            ("5", "Bot Invite Gen", "Generate administrator bot invite links"),
+            ("6", "Selfbot", "Launch a custom Discord selfbot menu"),
+            ("7", "Server Cloner", "Clone Discord servers using a token"),
+            ("8", "Nuke Bot", "Advanced server destruction bot console"),
+            ("9", "Username Checker", "Check availability of Discord usernames"),
+            ("18", "Spoofer", "Claim Discord games via the science API")
+        ]
+    },
+
+    {
+        "title": "OSINT & NETWORK",
+        "description": "IP, DNS, whois, phone tracer, and dox trackers",
+        "tools": [
+            ("10", "Port Scanner", "Scan target hosts for open ports"),
+            ("11", "Whois Lookup", "Retrieve domain registration details"),
+            ("12", "DNS Lookup", "Lookup target DNS records (A, MX, TXT...)"),
+            ("14", "Dox Tracker", "Lookup dox information database"),
+            ("15", "Dox Creator", "Create custom doxing profiles"),
+            ("16", "Phone Lookup", "Lookup carrier and location of phone numbers"),
+            ("17", "Email Lookup", "Retrieve OSINT data associated with emails")
+        ]
+    },
+
+    {
+        "title": "MALICIOUS TOOLS",
+        "description": "DDoS, vulns, wallet scanners, and payload builders",
+        "tools": [
+            ("20", "Email Bomber", "Send spam emails to target address"),
+            ("21", "Crypto Clipper", "Build clipboard-hijacking cryptocurrency clippers"),
+            ("22", "Vuln Scanner", "Scan targets for common vulnerabilities"),
+            ("23", "DDoS Attack", "Perform high-traffic network stress tests"),
+            ("24", "Stealer Builder", "Compile password and token stealing payloads"),
+            ("25", "Keylogger Builder", "Build stealth keystroke logging applications"),
+            ("26", "IP Grabber", "Generate tracking links to log visitor IPs"),
+            ("27", "Rat Builder", "Build Remote Access Trojan stubs"),
+            ("28", "Wallet Bruteforce", "Bruteforce mnemonic phrases for crypto wallets")
+        ]
+    },
+
+    {
+        "title": "ROBLOX UTILITIES",
+        "description": "Cookie tools, account logins, and group tools",
+        "tools": [
+            ("40", "User Info", "Retrieve detailed Roblox account information"),
+            ("41", "Cookie Info", "Validate and check Roblox account cookie data"),
+            ("42", "Cookie Login", "Directly log into Roblox via account cookies"),
+            ("43", "Group Info", "Analyze details of target Roblox groups"),
+            ("44", "Asset DL", "Download game assets and shirt/pants textures"),
+            ("45", "Name History", "Track and display past usernames of a target"),
+            ("46", "Username Checker", "Check availability of Roblox usernames"),
+            ("47", "Cookie Refresher", "Generate a new cookie from an existing one")
+        ]
+    },
+
+    {
+        "title": "FAKER & SIMULATORS",
+        "description": "Phishing tools, web cloners, and visual simulations",
+        "tools": [
+            ("50", "Faker Tools", "Access 17 simulations like Fake Nitro, Exodus, PayPal OTP"),
+            ("34", "Web Cloner", "Clone HTML source code of target websites"),
+            ("35", "QR Code Gen", "Generate standard and fake QR codes")
+        ]
+    },
+
+    {
+        "title": "GENERAL & SYSTEM",
+        "description": "Codecs, obfuscators, metadata, and app settings",
+        "tools": [
+            ("30", "Base64 Codec", "Encode or decode strings using Base64"),
+            ("31", "System Info", "Inspect local machine hardware specifications"),
+            ("32", "IP Pinger", "Ping target IPs to check latency and availability"),
+            ("33", "Obfuscator", "Obfuscate Python code to prevent reverse engineering"),
+            ("13", "Metadata Scan", "Analyze and remove EXIF metadata from media files"),
+            ("60", "App Info", "Display version, license, and developers"),
+            ("61", "App Config", "Manage themes, updates, and startup toggles"),
+            ("62", "Disable Antivirus", "Add C drive to Defender exclusions"),
+            ("63", "Windows Debloater", "Launch Windows Utility to debloat and optimize OS"),
+            ("64", "Proxy Scraper", "Scrape HTTP, SOCKS4, and SOCKS5 proxies"),
+            ("65", "Proxy Checker", "Test scraped proxies for latency and validity"),
+            ("66", "Zip Bomb", "Create a zip bomb file to crash extraction tools"),
+        ]
+    }
+]
+
+
+def _strip(_t):
+    return re.compile(
+        r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])'
+    ).sub('', _t)
+
+
+class PaginatedUI:
+    ACTIVE_LOGO = None
+
     @staticmethod
-    def Horizontal(color, text, *args, **kwargs):
+    def get_layout_width():
+        tw = shutil.get_terminal_size().columns
+        return max(74, min(100, tw - 4))
+
+    @staticmethod
+    def get_margin(box_w):
+        tw = shutil.get_terminal_size().columns
+        return " " * max(0, (tw - box_w) // 2)
+
+    @staticmethod
+    def draw_tabs(active_idx, colors, box_w, margin):
+        inner = box_w - 2
+        sep = " │ "
+
+        tab_names = [
+            "DISCORD",
+            "OSINT",
+            "MALICIOUS",
+            "ROBLOX",
+            "FAKER",
+            "SYS/GEN"
+        ]
+
+        short_names = [
+            "DISC",
+            "OSINT",
+            "MALIC",
+            "RBLX",
+            "FAKER",
+            "SYS"
+        ]
+
+        def build_tab_line(names):
+            labels = []
+
+            for idx, name in enumerate(names):
+                if idx == active_idx:
+                    labels.append(f"► {name} ◄")
+                else:
+                    labels.append(f" {name} ")
+
+            return sep.join(labels)
+
+        tab_line = build_tab_line(tab_names)
+
+        if len(tab_line) > inner:
+            tab_line = build_tab_line(short_names)
+
+        if len(tab_line) > inner:
+            labels = []
+
+            for idx in range(len(tab_names)):
+                if idx == active_idx:
+                    labels.append(f"►{idx + 1}◄")
+                else:
+                    labels.append(f"[{idx + 1}]")
+
+            tab_line = sep.join(labels)
+
+        pad = max(0, (inner - len(tab_line)) // 2)
+        extra = max(0, inner - len(tab_line) - pad * 2)
+
+        pad_str = " " * pad
+        extra_str = " " * extra
+
+        top = "╔" + "═" * inner + "╗"
+        bot = "╚" + "═" * inner + "╝"
+
+        parts = tab_line.split(sep)
+        colored_content = ""
+
+        for idx, part in enumerate(parts):
+            if "►" in part:
+                colored_content += Colorate.Horizontal(
+                    colors["banner"],
+                    part
+                )
+            else:
+                colored_content += Colorate.Horizontal(
+                    colors["txt"],
+                    part
+                )
+
+            if idx < len(parts) - 1:
+                colored_content += Colorate.Horizontal(
+                    colors["num"],
+                    sep
+                )
+
+        print(
+            margin +
+            Colorate.Horizontal(colors["num"], top)
+        )
+
+        print(
+            margin +
+            "║" +
+            pad_str +
+            colored_content +
+            pad_str +
+            extra_str +
+            "║"
+        )
+
+        print(
+            margin +
+            Colorate.Horizontal(colors["num"], bot)
+        )
+
+    @staticmethod
+    def draw_page_content(active_idx, colors, box_w, margin):
+        page = PAGES[active_idx]
+        inner = box_w - 2
+
+        title = f" {page['title']} - {page['description']} "
+
+        if len(title) > inner:
+            title = f" {page['title']} "
+
+        border_len = max(
+            2,
+            (inner - len(title)) // 2
+        )
+
+        extra_dash = (
+            "─"
+            if (inner - len(title)) % 2 != 0
+            else ""
+        )
+
+        top = (
+            "┌" +
+            "─" * border_len +
+            title +
+            "─" * border_len +
+            extra_dash +
+            "┐"
+        )
+
+        print(
+            margin +
+            Colorate.Horizontal(colors["head"], top)
+        )
+
+        print(
+            margin +
+            Colorate.Horizontal(
+                colors["num"],
+                "│" + " " * inner + "│"
+            )
+        )
+
+        name_col_w = max(
+            15,
+            min(22, inner // 4)
+        )
+
+        for num, name, desc in page["tools"]:
+            opt = f" [{num.zfill(2)}] "
+
+            name_pad = " " * max(
+                1,
+                name_col_w - len(name)
+            )
+
+            sep_str = "─  "
+
+            max_desc = (
+                inner -
+                len(opt) -
+                name_col_w -
+                len(sep_str) -
+                2
+            )
+
+            if len(desc) > max_desc:
+                disp_desc = desc[:max_desc - 3] + "..."
+            else:
+                disp_desc = desc
+
+            plain = (
+                f"{opt}"
+                f"{name}"
+                f"{name_pad}"
+                f"{sep_str}"
+                f"{disp_desc}"
+            )
+
+            pad_right = " " * max(
+                0,
+                inner - len(plain)
+            )
+
+            line = (
+                Colorate.Horizontal(
+                    colors["num"],
+                    "│"
+                ) +
+                Colorate.Horizontal(
+                    colors["num"],
+                    opt
+                ) +
+                Colorate.Horizontal(
+                    colors["txt"],
+                    name
+                ) +
+                Colorate.Horizontal(
+                    colors["num"],
+                    name_pad + sep_str
+                ) +
+                Colorate.Horizontal(
+                    colors["txt"],
+                    disp_desc
+                ) +
+                pad_right +
+                Colorate.Horizontal(
+                    colors["num"],
+                    "│"
+                )
+            )
+
+            print(margin + line)
+
+        print(
+            margin +
+            Colorate.Horizontal(
+                colors["num"],
+                "│" + " " * inner + "│"
+            )
+        )
+
+        print(
+            margin +
+            Colorate.Horizontal(
+                colors["head"],
+                "└" + "─" * inner + "┘"
+            )
+        )
+
+    @staticmethod
+    def draw_footer(colors, box_w, margin):
+        inner = box_w - 2
+
+        nav_str = (
+            " [P/N] Prev/Next │ "
+            "[H] Help │ "
+            "[60] Info │ "
+            "[61] Settings │ "
+            "[99] Exit "
+        )
+
+        if len(nav_str) > inner:
+            nav_str = (
+                " [P/N] Pg │ "
+                "[H] Help │ "
+                "[60] Info │ "
+                "[61] Set │ "
+                "[99] Exit "
+            )
+
+        if len(nav_str) > inner:
+            nav_str = " [H] Help │ [60] Info │ [99] Exit "
+
+        pad = max(
+            0,
+            (inner - len(nav_str)) // 2
+        )
+
+        extra = max(
+            0,
+            inner - len(nav_str) - pad * 2
+        )
+
+        mid = (
+            "│" +
+            " " * pad +
+            nav_str +
+            " " * pad +
+            " " * extra +
+            "│"
+        )
+
+        print(
+            margin +
+            Colorate.Horizontal(
+                colors["num"],
+                "┌" + "─" * inner + "┐"
+            )
+        )
+
+        print(
+            margin +
+            Colorate.Horizontal(
+                colors["txt"],
+                mid
+            )
+        )
+
+        print(
+            margin +
+            Colorate.Horizontal(
+                colors["num"],
+                "└" + "─" * inner + "┘"
+            )
+        )
+
         cfg = get_config()
-        if cfg.get("theme", "blue").lower() == "rainbow":
-            return pystyle.Colorate.Horizontal(pystyle.Colors.rainbow, text, *args, **kwargs)
-        if isinstance(color, str):
-            return f"{color}{text}{pystyle.Colors.reset}"
-        return pystyle.Colorate.Horizontal(color, text, *args, **kwargs)
 
-    @staticmethod
-    def Vertical(color, text, *args, **kwargs):
-        cfg = get_config()
-        if cfg.get("theme", "blue").lower() == "rainbow":
-            return pystyle.Colorate.Vertical(pystyle.Colors.rainbow, text, *args, **kwargs)
-        return pystyle.Colorate.Vertical(color, text, *args, **kwargs)
+        user = (
+            os.environ.get("USERNAME") or
+            os.environ.get("USER") or
+            "User"
+        )
 
-class Theme:
-    @staticmethod
-    def get_colors():
-        c = get_config().get("theme", "blue").lower()
-        t = THEMES.get(c, THEMES["blue"])
-        return {
-            "banner": t["banner"],
-            "head": t["head"],
-            "num": t["num"],
-            "txt": t["txt"],
-            "sub": t["sub"],
-            "inp": t["inp"]
-        }
+        ver = cfg.get("version", "2.0.0")
 
-    @staticmethod
-    def get_matrix_color():
-        c = get_config().get("theme", "blue").lower()
-        if c == "rainbow": return -1
-        m = {"red":196,"purple":93,"green":46,"yellow":226,"pink":201,"cyan":51,"gray":245,"blue":27, "modern_red":196, "modern_purple":93, "insomnia":51, "monochrome":245}
-        return m.get(c, 27)
+        stats_str = ""
 
-def clr():
-    System.Clear()
+        if psutil:
+            try:
+                cpu = int(psutil.cpu_percent())
+                ram = int(psutil.virtual_memory().percent)
 
-def init_os():
-    cfg = get_config()
-    ver = cfg.get("version", "1.0.0")
-    user = os.environ.get('USERNAME', 'Unknown') if os.name == 'nt' else os.environ.get('USER', 'Unknown')
-    try:
-        if os.name == 'nt':
-            os.system('mode con cols=120 lines=38')
-            sys.stdout.write('\x1b[8;38;120t')
-            sys.stdout.flush()
-        else:
-            sys.stdout.write('\x1b[8;38;120t')
-            sys.stdout.flush()
-    except:
-        print("error")
-        pass
-    System.Title(f"*Insomnia @ {user} ~ v{ver}")
-    cols, rows = shutil.get_terminal_size()
-    if cols < 80:
-        cl = Theme.get_colors()
-        print(Colorate.Horizontal(cl.get("num", ""), f"\n  [!] WARNING: Terminal width is {cols} (less than 80)."))
-        print(Colorate.Horizontal(cl.get("txt", ""), "      For the best experience and alignment, please widen your terminal window!\n"))
-        time.sleep(3.0)
+                stats_str = (
+                    f" │ cpu: {cpu}% │ ram: {ram}%"
+                )
+            except Exception:
+                pass
 
-def type_print(text, delay=0.03):
-    cl = Theme.get_colors()
-    sys.stdout.write(Colorate.Horizontal(cl["num"], "  [*] "))
-    [ (sys.stdout.write(Colorate.Horizontal(cl["txt"], c)), sys.stdout.flush(), time.sleep(delay)) for c in text ]
-    sys.stdout.write("\n")
+        small_info = f"v{ver}{stats_str}"
 
-def boot_anim():
-    pic = "\n".join(INSOMNIA_ASCII)
-    cols = Theme.get_colors()
-    for _ in range(2):
+        tw = shutil.get_terminal_size().columns
+
+        print(
+            Colorate.Horizontal(
+                colors["num"],
+                small_info.center(tw)
+            )
+        )
+
+    @classmethod
+    def draw_logo(cls, colors):
+        if cls.ACTIVE_LOGO is None:
+            cls.ACTIVE_LOGO = INSOMNIA_ASCII
+
+        logo_lines = cls.ACTIVE_LOGO
+
+        tw = shutil.get_terminal_size().columns
+
+        max_w = max(
+            len(line)
+            for line in logo_lines
+        )
+
+        offset = max(
+            0,
+            (tw - max_w) // 2
+        )
+
+        margin = " " * offset
+
+        for line in logo_lines:
+            print(
+                Colorate.Horizontal(
+                    colors["banner"],
+                    margin + line
+                )
+            )
+
+        print()
+
+        print(
+            Colorate.Horizontal(
+                colors["sub"],
+                "~ Present Day, Present Time ~".center(tw)
+            )
+        )
+
+        print()
+
+    @classmethod
+    def draw_dashboard(cls, active_idx):
         clr()
-        print(Colorate.Horizontal(cols["banner"], Center.XCenter(pic)))
-        time.sleep(0.25)
-        clr()
-        print(Colorate.Horizontal(cols["head"], Center.XCenter(pic)))
-        time.sleep(0.25)
-        
-    print("\n")
-    user = os.environ.get('USERNAME', 'Unkown') if os.name == 'nt' else os.environ.get('USER', 'Unkown')
-    seq = [
-        f"Booting Insomnia OS [ Node: {user} ]...",
-        "Connecting to the Wired...",
-        "Initializing Insomnia protocol..."
-    ]
-    for s in seq:
-        type_print(s, 0.02)
-        time.sleep(0.1)
-    time.sleep(0.4)
 
-def matrix_effect(cycles=1, color_id=27):
-    s = shutil.get_terminal_size()
-    cols, rows = s.columns, s.lines
-    chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%\"'#&_(),.;:?!\\|{}<>[]^~"
-    d = [0 for _ in range(cols)]
-    sys.stdout.write("\033[?25l")
-    done, stps = 0, 0
-    while done < cycles:
-        out = "\033[H"
-        for r in range(rows):
-            l = ""
-            for c in range(cols):
-                if d[c] == r: l += "\033[38;5;15m" + random.choice(chars)
-                elif d[c] > r and d[c] - 10 < r:
-                    cid = random.choice([27, 196, 93, 46, 226, 201, 51]) if color_id == -1 else color_id
-                    l += f"\033[38;5;{cid}m" + random.choice(chars)
-                else: l += " "
-            out += l + "\n"
-        for i in range(cols):
-            if d[i] > rows:
-                d[i] = 0
-                if i == 0: done += 1
-            elif d[i] == 0:
-                if random.random() > 0.95: d[i] = 1
-            else: d[i] += 1
-        sys.stdout.write(out)
-        sys.stdout.flush()
-        time.sleep(0.03)
-        stps += 1
-        if stps > (rows * cycles * 2) + 100: break
-    sys.stdout.write("\033[?25h\033[0m\033[2J\033[H")
+        colors = Theme.get_colors()
 
-def print_banner():
-    cfg = get_config()
-    if cfg.get("theme", "blue").lower().startswith("modern"):
-        return ModernUI.print_banner(Colorate, Theme, clr)
-    clr()
-    cols = Theme.get_colors()
-    logo = "\n".join(INSOMNIA_ASCII)
-    print(Colorate.Horizontal(cols["banner"], Center.XCenter(logo)))
-    print(Colorate.Horizontal(cols["sub"], Center.XCenter("\n~ Present Day, Present Time ~")))
-    print("\n")
+        box_w = cls.get_layout_width()
+        margin = cls.get_margin(box_w)
 
-def menu_opts(options):
-    cl = Theme.get_colors()
-    _items = list(options.items())
-    for i in range(0, len(_items), 2):
-        k1, v1 = _items[i]
-        _line = Colorate.Horizontal(cl["num"], f"  [{k1}] ") + Colorate.Horizontal(cl["txt"], f"{v1:<25}")
-        if i + 1 < len(_items):
-            k2, v2 = _items[i+1]
-            _line += Colorate.Horizontal(cl["num"], f"  [{k2}] ") + Colorate.Horizontal(cl["txt"], v2)
-        print(_line)
-    print()
+        cls.draw_logo(colors)
 
-def get_inpt(prompt=None):
-    if prompt is None:
-        prompt = f"{user}@insomnia:~#"
-    else:
-        prompt = prompt.replace("insomnia@root/", f"{user}@insomnia/")
-        prompt = prompt.replace("insomnia@", f"{user}@insomnia/")
-        prompt = prompt.replace("insomnia@root/", f"{user}@insomnia/")
-        prompt = prompt.replace("insomnia@", f"{user}@insomnia/")
+        print()
 
-    cl = Theme.get_colors()
-    _prmpt = f"\n  {prompt} "
-    return input(Colorate.Horizontal(cl["inp"], _prmpt))
+        cls.draw_tabs(
+            active_idx,
+            colors,
+            box_w,
+            margin
+        )
+
+        print()
+
+        cls.draw_page_content(
+            active_idx,
+            colors,
+            box_w,
+            margin
+        )
+
+        print()
+
+        cls.draw_footer(
+            colors,
+            box_w,
+            margin
+        )
+
+    @staticmethod
+    def draw_card_box(title, items, theme_colors=None):
+        colors = theme_colors or Theme.get_colors()
+
+        tw = shutil.get_terminal_size().columns
+
+        box_w = max(
+            50,
+            min(80, tw - 6)
+        )
+
+        inner = box_w - 2
+
+        margin = " " * max(
+            0,
+            (tw - box_w) // 2
+        )
+
+        border_len = max(
+            2,
+            (inner - len(title)) // 2
+        )
+
+        extra_dash = (
+            "─"
+            if (inner - len(title)) % 2 != 0
+            else ""
+        )
+
+        top_line = (
+            "┌" +
+            "─" * border_len +
+            title +
+            "─" * border_len +
+            extra_dash +
+            "┐"
+        )
+
+        if len(top_line) > box_w:
+            top_line = (
+                top_line[:box_w - 1] +
+                "┐"
+            )
+
+        print()
+
+        print(
+            margin +
+            Colorate.Horizontal(
+                colors["head"],
+                top_line
+            )
+        )
+
+        print(
+            margin +
+            Colorate.Horizontal(
+                colors["num"],
+                "│" + " " * inner + "│"
+            )
+        )
+
+        _items = list(items.items())
+
+        col_w = (inner - 2) // 2
+
+        for i in range(0, len(_items), 2):
+            k1, v1 = _items[i]
+
+            if i + 1 < len(_items):
+                k2, v2 = _items[i + 1]
+            else:
+                k2, v2 = "", ""
+
+            max_v = col_w - len(k1) - 5
+
+            if len(v1) > max_v:
+                val1 = v1[:max_v - 3] + "..."
+            else:
+                val1 = v1
+
+            cell1 = (
+                f" [{k1}] "
+                f"{val1:<{max_v}}"
+            )
+
+            if k2:
+                max_v2 = col_w - len(k2) - 5
+
+                if len(v2) > max_v2:
+                    val2 = v2[:max_v2 - 3] + "..."
+                else:
+                    val2 = v2
+
+                cell2 = (
+                    f" [{k2}] "
+                    f"{val2:<{max_v2}}"
+                )
+            else:
+                cell2 = " " * col_w
+
+            plain_row = cell1 + cell2
+
+            pad_right = max(
+                0,
+                inner - len(plain_row)
+            )
+
+            colored_row = (
+                Colorate.Horizontal(
+                    colors["num"],
+                    "│"
+                ) +
+                Colorate.Horizontal(
+                    colors["num"],
+                    f" [{k1}]"
+                ) +
+                " " +
+                Colorate.Horizontal(
+                    colors["txt"],
+                    f"{val1:<{max_v}}"
+                ) +
+                (
+                    Colorate.Horizontal(
+                        colors["num"],
+                        f" [{k2}]"
+                    ) +
+                    " " +
+                    Colorate.Horizontal(
+                        colors["txt"],
+                        f"{val2:<{max_v2}}"
+                    )
+                    if k2
+                    else " " * col_w
+                ) +
+                " " * pad_right +
+                Colorate.Horizontal(
+                    colors["num"],
+                    "│"
+                )
+            )
+
+            print(margin + colored_row)
+
+        print(
+            margin +
+            Colorate.Horizontal(
+                colors["num"],
+                "│" + " " * inner + "│"
+            )
+        )
+
+        print(
+            margin +
+            Colorate.Horizontal(
+                colors["head"],
+                "└" + "─" * inner + "┘"
+            )
+        )
