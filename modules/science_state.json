@@ -1,0 +1,13 @@
+{
+  "token": "",
+  "cookie": "",
+  "fingerprint": "",
+  "analytics_token": "",
+  "fetched_at": 0,
+  "used_games": [],
+  "total_games_claimed": 0,
+  "total_hours_claimed": 0.0,
+  "subscribed": true,
+  "joined_discord": true,
+  "followed_github": false
+}
