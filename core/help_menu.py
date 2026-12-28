@@ -23,7 +23,7 @@ HELP_PAGES = [
                 ("99", "Exit the app; in submenus, usually return"),
             ]),
             ("DASHBOARD GROUPS", [
-                ("Page 1", "Discord Tools: options 1-9 and Discord-related submenus"),
+                ("Page 1", "Discord Tools: options 1-9, 18 and Discord-related submenus"),
                 ("Page 2", "OSINT & Network: options 10-17"),
                 ("Page 3", "Security-sensitive tools: options 20-28"),
                 ("Page 4", "Roblox Utilities: options 40-47"),
@@ -38,7 +38,7 @@ HELP_PAGES = [
         ],
     },
     {
-        "title": "DISCORD TOOLS (1-9)",
+        "title": "DISCORD TOOLS (1-9, 18)",
         "intro": "Top-level Discord options and the options inside their submenus.",
         "sections": [
             ("DASHBOARD OPTIONS", [
@@ -52,6 +52,7 @@ HELP_PAGES = [
                 ("7", "Open the Server Cloner flow"),
                 ("8", "Open the Nuke Bot console"),
                 ("9", "Discord Username Checker"),
+                ("18", "Spoofer - claim Discord games via the science API"),
             ]),
             ("SAFETY & ACCOUNT NOTES", [
                 ("Tokens", "Never share account tokens; use only authorized accounts"),

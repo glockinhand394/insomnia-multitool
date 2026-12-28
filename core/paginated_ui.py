@@ -35,7 +35,8 @@ PAGES = [
             ("6", "Selfbot", "Launch a custom Discord selfbot menu"),
             ("7", "Server Cloner", "Clone Discord servers using a token"),
             ("8", "Nuke Bot", "Advanced server destruction bot console"),
-            ("9", "Username Checker", "Check availability of Discord usernames")
+            ("9", "Username Checker", "Check availability of Discord usernames"),
+            ("18", "Spoofer", "Claim Discord games via the science API")
         ]
     },
 

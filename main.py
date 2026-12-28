@@ -29,6 +29,7 @@ from modules.malicious import mail_bomb
 from modules.obfuscator import obfuscator_init
 from modules.metadata import metadata_init
 from modules.zipbomb import zipbomb_menu
+from modules.spoofer import spoofer_menu
 
 def cfg_mgr():
     from core.paginated_ui import PaginatedUI
@@ -590,6 +591,8 @@ def run_app():
             proxy_checker_menu()
         elif _c == "66":
             zipbomb_menu()
+        elif _c == "18":
+            spoofer_menu()
         elif _c == "99": sys.exit(0)
 
 if __name__ == '__main__':
