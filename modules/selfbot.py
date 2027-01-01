@@ -11,7 +11,8 @@
 import json, os, re, random, threading, time
 import requests, websocket
 from datetime import datetime
-from core.display import Colors, Colorate, Theme, get_inpt, print_banner, menu_opts
+from core.display import Colors, Theme, get_inpt, print_banner, menu_opts
+from core.terminal import horizontal
 
 _LOGDIR = "logs"
 _CFG    = "core/selfbot_config.json"
@@ -64,7 +65,7 @@ class NaviSelfbot:
         sym = _icons.get(level, "+")
         col = _colors.get(level, self.cl["txt"])
         ts  = datetime.now().strftime("%H:%M:%S")
-        print(Colorate.Horizontal(col, f"  [{sym}] {ts}  {m}"))
+        print(horizontal(col, f"  [{sym}] {ts}  {m}"))
 
     def _flog(self, cat, line):
         p = os.path.join(_LOGDIR, f"selfbot_{cat}.log")
@@ -429,25 +430,25 @@ class NaviSelfbot:
 
 def _tog(cl, k, lbl, flag, k2=None, lbl2=None, f2=None):
     def _state(f):
-        return Colorate.Horizontal(cl["head"], "[ON] ") if f else Colorate.Horizontal(cl["num"], "[OFF]")
-    row = Colorate.Horizontal(cl["num"], f"  [{k}] ") + Colorate.Horizontal(cl["txt"], lbl) + "  " + _state(flag)
+        return horizontal(cl["head"], "[ON] ") if f else horizontal(cl["num"], "[OFF]")
+    row = horizontal(cl["num"], f"  [{k}] ") + horizontal(cl["txt"], lbl) + "  " + _state(flag)
     if k2 is not None:
-        row += Colorate.Horizontal(cl["num"], f"   [{k2}] ") + Colorate.Horizontal(cl["txt"], lbl2) + "  " + _state(f2)
+        row += horizontal(cl["num"], f"   [{k2}] ") + horizontal(cl["txt"], lbl2) + "  " + _state(f2)
     print(row)
 
 def _act(cl, k, lbl, k2=None, lbl2=None):
-    row = Colorate.Horizontal(cl["num"], f"  [{k}] ") + Colorate.Horizontal(cl["txt"], lbl)
+    row = horizontal(cl["num"], f"  [{k}] ") + horizontal(cl["txt"], lbl)
     if k2:
-        row += Colorate.Horizontal(cl["num"], f"   [{k2}] ") + Colorate.Horizontal(cl["txt"], lbl2)
+        row += horizontal(cl["num"], f"   [{k2}] ") + horizontal(cl["txt"], lbl2)
     print(row)
 
 def _sep(cl):
-    print(Colorate.Horizontal(cl["num"], "  " + "─" * 56))
+    print(horizontal(cl["num"], "  " + "─" * 56))
 
 def _draw_menu(cl, bot):
     print_banner()
-    print(Colorate.Horizontal(cl["head"], f"  [ SELFBOT  ─  {bot.username} ]\n"))
-    print(Colorate.Horizontal(cl["head"], "  TOGGLES"))
+    print(horizontal(cl["head"], f"  [ SELFBOT  ─  {bot.username} ]\n"))
+    print(horizontal(cl["head"], "  TOGGLES"))
     _sep(cl)
     _tog(cl, "1",  "Nitro Sniper   ", bot.nitro_sniper,   "2", "Auto Responder ", bot.auto_responder)
     _tog(cl, "3",  "Edit/Del Logger", bot.logger,         "4", "Ghost Mode     ", bot.ghost_mode)
@@ -455,12 +456,12 @@ def _draw_menu(cl, bot):
     _tog(cl, "7",  "Auto Reactor   ", bot.reaction_adder, "8", "Typing Loop    ", bot.typing_loop)
     _tog(cl, "9",  "DM Logger      ", bot.dm_logger)
     print()
-    print(Colorate.Horizontal(cl["head"], "  CONFIG"))
+    print(horizontal(cl["head"], "  CONFIG"))
     _sep(cl)
     _act(cl, "10", "Setup Triggers", "11", "Setup Statuses")
     _act(cl, "12", "Set Presence")
     print()
-    print(Colorate.Horizontal(cl["head"], "  ACTIONS"))
+    print(horizontal(cl["head"], "  ACTIONS"))
     _sep(cl)
     _act(cl, "20", "Mass DM Friends", "21", "Channel Spammer")
     _act(cl, "22", "Purge Own Msgs",  "23", "Server Nuke    ")
@@ -477,7 +478,7 @@ def selfbot_menu():
     tk = get_inpt("Token:")
     bot = NaviSelfbot(tk)
     if not bot.fetch_user():
-        print(Colorate.Horizontal(cl["num"], "  [!] Invalid Token."))
+        print(horizontal(cl["num"], "  [!] Invalid Token."))
         time.sleep(2)
         return
 
@@ -569,7 +570,7 @@ def selfbot_menu():
             time.sleep(1)
 
         elif c == "12":
-            print(Colorate.Horizontal(cl["head"], "  online | idle | dnd | invisible"))
+            print(horizontal(cl["head"], "  online | idle | dnd | invisible"))
             st  = get_inpt("status:") or "online"
             nm  = get_inpt("activity name:")
             try: at = int(get_inpt("type 0=play 1=stream 2=listen 3=watch:") or 0)
@@ -581,7 +582,7 @@ def selfbot_menu():
         elif c == "20":
             msg = get_inpt("message:")
             threading.Thread(target=bot.mass_dm, args=(msg,), daemon=True).start()
-            input(Colorate.Horizontal(cl["txt"], "  [running in bg, enter to return]"))
+            input(horizontal(cl["txt"], "  [running in bg, enter to return]"))
 
         elif c == "21":
             ch  = get_inpt("channel id:")
@@ -591,22 +592,22 @@ def selfbot_menu():
             try: dl = float(get_inpt("delay (s):") or 0.8)
             except: dl = 0.8
             threading.Thread(target=bot.spam_channel, args=(ch.strip(), msg, amt, dl), daemon=True).start()
-            input(Colorate.Horizontal(cl["txt"], "  [running in bg, enter to return]"))
+            input(horizontal(cl["txt"], "  [running in bg, enter to return]"))
 
         elif c == "22":
             ch = get_inpt("channel id:")
             try: lim = int(get_inpt("max delete:") or 50)
             except: lim = 50
             threading.Thread(target=bot.purge_own, args=(ch.strip(), lim), daemon=True).start()
-            input(Colorate.Horizontal(cl["txt"], "  [running in bg, enter to return]"))
+            input(horizontal(cl["txt"], "  [running in bg, enter to return]"))
 
         elif c == "23":
-            print(Colorate.Horizontal(cl["num"], "  [!] irreversible!"))
+            print(horizontal(cl["num"], "  [!] irreversible!"))
             gid  = get_inpt("guild id:")
             mode = get_inpt("mode (channels/roles/all):") or "channels"
             if get_inpt("type NUKE:") == "NUKE":
                 threading.Thread(target=bot.nuke_guild, args=(gid.strip(), mode), daemon=True).start()
-                input(Colorate.Horizontal(cl["txt"], "  [running, enter to return]"))
+                input(horizontal(cl["txt"], "  [running, enter to return]"))
             else:
                 bot.log("cancelled", "warn"); time.sleep(1)
 
@@ -614,7 +615,7 @@ def selfbot_menu():
             raw = get_inpt("user ids (comma sep):")
             uids = [x.strip() for x in raw.split(",") if x.strip()]
             threading.Thread(target=bot.fr_spam, args=(uids,), daemon=True).start()
-            input(Colorate.Horizontal(cl["txt"], "  [running in bg, enter to return]"))
+            input(horizontal(cl["txt"], "  [running in bg, enter to return]"))
 
         elif c == "25":
             inv = get_inpt("invite:")

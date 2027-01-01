@@ -13,7 +13,8 @@ import os
 import requests
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from core.display import Theme, Colorate, get_inpt, print_banner
+from core.display import Theme, get_inpt, print_banner
+from core.terminal import horizontal
 
 def check_proxy(proxy, url, timeout, print_lock, cl, results):
     clean_proxy = proxy.strip()
@@ -42,26 +43,26 @@ def check_proxy(proxy, url, timeout, print_lock, cl, results):
         elapsed = int((time.time() - start_time) * 1000)
         if 200 <= resp.status_code < 500:
             with print_lock:
-                print(Colorate.Horizontal(cl["head"], f"  [+] Working: {proxy} ({elapsed}ms)"))
+                print(horizontal(cl["head"], f"  [+] Working: {proxy} ({elapsed}ms)"))
             results.append(proxy)
             return True
         else:
             with print_lock:
-                print(Colorate.Horizontal(cl["num"], f"  [-] Failed ({resp.status_code}): {proxy}"))
+                print(horizontal(cl["num"], f"  [-] Failed ({resp.status_code}): {proxy}"))
             return False
     except Exception:
         with print_lock:
-            print(Colorate.Horizontal(cl["num"], f"  [-] Bad: {proxy}"))
+            print(horizontal(cl["num"], f"  [-] Bad: {proxy}"))
         return False
 
 def proxy_checker_menu():
     cl = Theme.get_colors()
     print_banner()
-    print(Colorate.Horizontal(cl["head"], "  [ PROXY CHECKER ]\n"))
+    print(horizontal(cl["head"], "  [ PROXY CHECKER ]\n"))
     
     proxies_file = "input/proxies.txt"
     if not os.path.exists(proxies_file):
-        print(Colorate.Horizontal(cl["num"], f"  [!] proxies.txt not found in {proxies_file}."))
+        print(horizontal(cl["num"], f"  [!] proxies.txt not found in {proxies_file}."))
         get_inpt("  Press Enter...")
         return
         
@@ -69,11 +70,11 @@ def proxy_checker_menu():
         proxies = [line.strip() for line in f if line.strip() and not line.startswith("#")]
         
     if not proxies:
-        print(Colorate.Horizontal(cl["num"], f"  [!] No proxies found in {proxies_file}."))
+        print(horizontal(cl["num"], f"  [!] No proxies found in {proxies_file}."))
         get_inpt("  Press Enter...")
         return
         
-    print(Colorate.Horizontal(cl["head"], f"  [+] Loaded {len(proxies)} proxies from {proxies_file}."))
+    print(horizontal(cl["head"], f"  [+] Loaded {len(proxies)} proxies from {proxies_file}."))
     
     url = get_inpt("URL to test (default https://discord.com/api/v9/experiments): ").strip() or "https://discord.com/api/v9/experiments"
     
@@ -82,14 +83,17 @@ def proxy_checker_menu():
         timeout = float(timeout_inpt) if timeout_inpt else 3.0
     except ValueError:
         timeout = 3.0
-        
+    if timeout <= 0:
+        timeout = 3.0
+
     threads_inpt = get_inpt("Threads (default 50): ").strip()
     try:
         threads = int(threads_inpt) if threads_inpt else 50
     except ValueError:
         threads = 50
+    threads = max(1, min(200, threads))
         
-    print(Colorate.Horizontal(cl["head"], f"\n  [>] Checking {len(proxies)} proxies against {url}...\n"))
+    print(horizontal(cl["head"], f"\n  [>] Checking {len(proxies)} proxies against {url}...\n"))
     
     print_lock = threading.Lock()
     working_proxies = []
@@ -106,9 +110,9 @@ def proxy_checker_menu():
                 
     elapsed = (time.time() - start_time) / 60
     
-    print(Colorate.Horizontal(cl["head"], f"\n  [=] Checker Finished!"))
-    print(Colorate.Horizontal(cl["head"], f"  [+] Working: {len(working_proxies)} / {len(proxies)}"))
-    print(Colorate.Horizontal(cl["txt"], f"  [+] Elapsed: {elapsed:.2f}m"))
+    print(horizontal(cl["head"], f"\n  [=] Checker Finished!"))
+    print(horizontal(cl["head"], f"  [+] Working: {len(working_proxies)} / {len(proxies)}"))
+    print(horizontal(cl["txt"], f"  [+] Elapsed: {elapsed:.2f}m"))
     
     if working_proxies:
         if not os.path.exists("output"):
@@ -116,12 +120,12 @@ def proxy_checker_menu():
         output_file = "output/working_proxies.txt"
         with open(output_file, "w", encoding="utf-8") as f:
             f.write("\n".join(working_proxies) + "\n")
-        print(Colorate.Horizontal(cl["txt"], f"  [+] Saved working proxies to {output_file}"))
+        print(horizontal(cl["txt"], f"  [+] Saved working proxies to {output_file}"))
         
         overwrite_choice = get_inpt("  Replace input/proxies.txt with working proxies? (y/n): ").strip().lower() == "y"
         if overwrite_choice:
             with open(proxies_file, "w", encoding="utf-8") as f:
                 f.write("\n".join(working_proxies) + "\n")
-            print(Colorate.Horizontal(cl["head"], f"  [+] input/proxies.txt has been updated!"))
+            print(horizontal(cl["head"], f"  [+] input/proxies.txt has been updated!"))
             
-    input(Colorate.Horizontal(cl["head"], "\n  Press Enter..."))
+    input(horizontal(cl["head"], "\n  Press Enter..."))

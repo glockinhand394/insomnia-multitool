@@ -112,7 +112,8 @@ def verify(path):
 # ----------------------------------------------------------------------------
 
 def zipbomb_menu():
-    from core.display import Colorate, Theme, print_banner, get_inpt
+    from core.display import Theme, print_banner, get_inpt
+    from core.terminal import horizontal
     from core.paginated_ui import PaginatedUI
 
     _cl = Theme.get_colors()
@@ -136,18 +137,18 @@ def zipbomb_menu():
                 if levels < 1 or levels > 20:
                     raise ValueError
             except ValueError:
-                print(Colorate.Horizontal(_cl["num"], "  [!] levels must be 1..20"))
+                print(horizontal(_cl["num"], "  [!] levels must be 1..20"))
                 input("\n  Enter...")
                 continue
             try:
-                print(Colorate.Horizontal(_cl["head"], f"  [*] Building {levels}-level bomb -> {out}"))
+                print(horizontal(_cl["head"], f"  [*] Building {levels}-level bomb -> {out}"))
                 r = build(out, levels)
-                print(Colorate.Horizontal(_cl["head"], f"  [+] Done: {r['path']}"))
-                print(Colorate.Horizontal(_cl["num"], f"      compressed:  {r['disk'] / 1024.0:.2f} KB"))
-                print(Colorate.Horizontal(_cl["num"], f"      decompressed: {r['theoretical_gb']:,} GB"))
-                print(Colorate.Horizontal(_cl["num"], f"      time:        {r['elapsed']:.2f}s"))
+                print(horizontal(_cl["head"], f"  [+] Done: {r['path']}"))
+                print(horizontal(_cl["num"], f"      compressed:  {r['disk'] / 1024.0:.2f} KB"))
+                print(horizontal(_cl["num"], f"      decompressed: {r['theoretical_gb']:,} GB"))
+                print(horizontal(_cl["num"], f"      time:        {r['elapsed']:.2f}s"))
             except Exception as e:
-                print(Colorate.Horizontal(_cl["num"], f"  [!] Build failed: {e}"))
+                print(horizontal(_cl["num"], f"  [!] Build failed: {e}"))
             input("\n  Enter...")
 
         # ---- custom build ----
@@ -158,18 +159,18 @@ def zipbomb_menu():
                 fanout = int(get_inpt("fanout (10):").strip() or "10")
                 leaf = int(get_inpt("leaf MB (1):").strip() or "1")
             except ValueError:
-                print(Colorate.Horizontal(_cl["num"], "  [!] invalid number"))
+                print(horizontal(_cl["num"], "  [!] invalid number"))
                 input("\n  Enter...")
                 continue
             try:
-                print(Colorate.Horizontal(_cl["head"], f"  [*] Building L={levels} F={fanout} leaf={leaf}MB -> {out}"))
+                print(horizontal(_cl["head"], f"  [*] Building L={levels} F={fanout} leaf={leaf}MB -> {out}"))
                 r = build(out, levels, fanout, leaf)
-                print(Colorate.Horizontal(_cl["head"], f"  [+] Done: {r['path']}"))
-                print(Colorate.Horizontal(_cl["num"], f"      compressed:  {r['disk'] / 1024.0:.2f} KB"))
-                print(Colorate.Horizontal(_cl["num"], f"      decompressed: {r['theoretical_gb']:,} GB"))
-                print(Colorate.Horizontal(_cl["num"], f"      time:        {r['elapsed']:.2f}s"))
+                print(horizontal(_cl["head"], f"  [+] Done: {r['path']}"))
+                print(horizontal(_cl["num"], f"      compressed:  {r['disk'] / 1024.0:.2f} KB"))
+                print(horizontal(_cl["num"], f"      decompressed: {r['theoretical_gb']:,} GB"))
+                print(horizontal(_cl["num"], f"      time:        {r['elapsed']:.2f}s"))
             except Exception as e:
-                print(Colorate.Horizontal(_cl["num"], f"  [!] Build failed: {e}"))
+                print(horizontal(_cl["num"], f"  [!] Build failed: {e}"))
             input("\n  Enter...")
 
         # ---- verify ----
@@ -177,13 +178,13 @@ def zipbomb_menu():
             path = get_inpt("bomb path:").strip()
             try:
                 r = verify(path)
-                print(Colorate.Horizontal(_cl["head"], f"  [+] {r['path']}"))
-                print(Colorate.Horizontal(_cl["num"], f"      disk:       {r['disk']:,} B"))
-                print(Colorate.Horizontal(_cl["num"], f"      entries:    {r['top_entries']:,}"))
-                print(Colorate.Horizontal(_cl["num"], f"      uncompressed: {r['top_uncompressed']:,} B"))
-                print(Colorate.Horizontal(_cl["num"], f"      ratio:      {r['ratio']:,.0f}x"))
+                print(horizontal(_cl["head"], f"  [+] {r['path']}"))
+                print(horizontal(_cl["num"], f"      disk:       {r['disk']:,} B"))
+                print(horizontal(_cl["num"], f"      entries:    {r['top_entries']:,}"))
+                print(horizontal(_cl["num"], f"      uncompressed: {r['top_uncompressed']:,} B"))
+                print(horizontal(_cl["num"], f"      ratio:      {r['ratio']:,.0f}x"))
             except Exception as e:
-                print(Colorate.Horizontal(_cl["num"], f"  [!] Verify failed: {e}"))
+                print(horizontal(_cl["num"], f"  [!] Verify failed: {e}"))
             input("\n  Enter...")
 
         elif _c == "99":

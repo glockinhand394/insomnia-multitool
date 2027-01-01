@@ -5,7 +5,8 @@ import string
 import time
 import os
 from urllib.parse import quote
-from core.display import Theme, Colorate, clr, get_inpt
+from core.display import Theme, clr, get_inpt
+from core.terminal import horizontal
 
 SHIT_NIGGA_API = "https://auth.roblox.com/v1/usernames/validate?username={}&birthday=2000-01-01"
 USERAGENTS = [
@@ -154,14 +155,14 @@ async def run_batch(usernames, concurrency, proxies, cl):
                     available_list.append(username)
                     with open(out_file, "a", encoding="utf-8") as f:
                         f.write(username + "\n")
-                    print(Colorate.Horizontal(cl["head"], f"  [+] Available: {username} [{completed}/{total} | {rate:.0f}/s | ETA {eta:.0f}s]"), flush=True)
+                    print(horizontal(cl["head"], f"  [+] Available: {username} [{completed}/{total} | {rate:.0f}/s | ETA {eta:.0f}s]"), flush=True)
                 elif result is False:
-                    print(Colorate.Horizontal(cl["txt"], f"  [-] Taken: {username} [{completed}/{total} | {rate:.0f}/s | ETA {eta:.0f}s]"), flush=True)
+                    print(horizontal(cl["txt"], f"  [-] Taken: {username} [{completed}/{total} | {rate:.0f}/s | ETA {eta:.0f}s]"), flush=True)
                 else:
                     if status == "rate_limited":
-                        print(Colorate.Horizontal(cl["num"], f"  [!] Rate limited for: {username}"), flush=True)
+                        print(horizontal(cl["num"], f"  [!] Rate limited for: {username}"), flush=True)
                     else:
-                        print(Colorate.Horizontal(cl["num"], f"  [?] Invalid/Error: {username} ({status}) [{completed}/{total} | {rate:.0f}/s]"), flush=True)
+                        print(horizontal(cl["num"], f"  [?] Invalid/Error: {username} ({status}) [{completed}/{total} | {rate:.0f}/s]"), flush=True)
             if not done and pending:
                 for t in pending: t.cancel()
                 break
@@ -181,15 +182,15 @@ def main():
     cl = Theme.get_colors() # navi themes are just so goated
     while True:
         clr()
-        print(Colorate.Horizontal(cl["head"], "  [ ROBLOX USERNAME CHECKER ]\n"))
-        print(Colorate.Horizontal(cl["num"], "  [1] ") + Colorate.Horizontal(cl["txt"], "Generate Usernames"))
-        print(Colorate.Horizontal(cl["num"], "  [2] ") + Colorate.Horizontal(cl["txt"], "Check Usernames"))
-        print(Colorate.Horizontal(cl["num"], "  [3] ") + Colorate.Horizontal(cl["txt"], "Return"))
+        print(horizontal(cl["head"], "  [ ROBLOX USERNAME CHECKER ]\n"))
+        print(horizontal(cl["num"], "  [1] ") + horizontal(cl["txt"], "Generate Usernames"))
+        print(horizontal(cl["num"], "  [2] ") + horizontal(cl["txt"], "Check Usernames"))
+        print(horizontal(cl["num"], "  [3] ") + horizontal(cl["txt"], "Return"))
         choice = get_inpt("navi@roblox_checker:~# ").strip()
         if choice == "1":
-            print(Colorate.Horizontal(cl["num"], "  Which kind of usernames to generate? [5L, 5C, 4L, 4C, 3L, 3C]"))
+            print(horizontal(cl["num"], "  Which kind of usernames to generate? [5L, 5C, 4L, 4C, 3L, 3C]"))
             username_type = get_inpt("  > ").strip().upper()
-            print(Colorate.Horizontal(cl["num"], "  Allow underscores (_)? [y/n]"))
+            print(horizontal(cl["num"], "  Allow underscores (_)? [y/n]"))
             allow_special = get_inpt("  > ").strip().lower() == "y"
             letters = string.ascii_lowercase
             chars = string.ascii_lowercase + string.digits
@@ -211,7 +212,7 @@ def main():
             elif username_type == "3C":
                 length = 3
             else:
-                print(Colorate.Horizontal(cl["num"], "  Invalid option."))
+                print(horizontal(cl["num"], "  Invalid option."))
                 get_inpt("  Press Enter...")
                 continue
             amount_str = get_inpt("  Amount of usernames (default 50000): ")
@@ -244,7 +245,7 @@ def main():
                 random.shuffle(username_list)
                 for username in username_list:
                     f.write(username + "\n")
-            print(Colorate.Horizontal(cl["head"], f"  {len(usernames)} valid Roblox usernames saved to '{output_file}'."))
+            print(horizontal(cl["head"], f"  {len(usernames)} valid Roblox usernames saved to '{output_file}'."))
             get_inpt("  Press Enter...")
         elif choice == "2":
             usernames_file = "input/roblox_usernames.txt"
@@ -254,7 +255,7 @@ def main():
             usernames = load_file(usernames_file)
             proxies_raw = load_file(proxies_file)
             if not usernames:
-                print(Colorate.Horizontal(cl["num"], f"  [!] No usernames found in {usernames_file}."))
+                print(horizontal(cl["num"], f"  [!] No usernames found in {usernames_file}."))
                 get_inpt("  Press Enter...")
                 continue
             use_proxies_input = get_inpt("  Use proxies? (y/n): ").strip().lower()
@@ -262,25 +263,25 @@ def main():
             if use_proxies:
                 proxies = [p for p in (parse_proxy(x) for x in proxies_raw) if p]
                 if not proxies:
-                    print(Colorate.Horizontal(cl["num"], f"  [!] Proxies not found in {proxies_file}. Running proxyless (high chance of rate limit)."))
+                    print(horizontal(cl["num"], f"  [!] Proxies not found in {proxies_file}. Running proxyless (high chance of rate limit)."))
                     use_proxies = False
                 else:
-                    print(Colorate.Horizontal(cl["head"], f"  [+] Loaded {len(proxies)} proxies."))
+                    print(horizontal(cl["head"], f"  [+] Loaded {len(proxies)} proxies."))
             else:
-                print(Colorate.Horizontal(cl["head"], "  [*] Proxyless mode selected."))
+                print(horizontal(cl["head"], "  [*] Proxyless mode selected."))
                 proxies = []
-            print(Colorate.Horizontal(cl["txt"], f"  Usernames: {len(usernames)}"))
-            print(Colorate.Horizontal(cl["txt"], f"  Concurrency: {concurrency}\n"))
-            print(Colorate.Horizontal(cl["txt"], "  [>] Starting checks..."))
+            print(horizontal(cl["txt"], f"  Usernames: {len(usernames)}"))
+            print(horizontal(cl["txt"], f"  Concurrency: {concurrency}\n"))
+            print(horizontal(cl["txt"], "  [>] Starting checks..."))
             stats, total_elapsed, overall_rate, available_list = asyncio.run(
                 run_batch(usernames, concurrency, proxies if use_proxies else [], cl)
             )
-            print(Colorate.Horizontal(cl["head"], "\n  [=] Checker Finished"))
-            print(Colorate.Horizontal(cl["txt"], f"  Completed in {total_elapsed:.1f}s ({overall_rate:.0f}/s)"))
-            print(Colorate.Horizontal(cl["txt"], f"  Available: {stats['available']} | Taken: {stats['taken']} | "
+            print(horizontal(cl["head"], "\n  [=] Checker Finished"))
+            print(horizontal(cl["txt"], f"  Completed in {total_elapsed:.1f}s ({overall_rate:.0f}/s)"))
+            print(horizontal(cl["txt"], f"  Available: {stats['available']} | Taken: {stats['taken']} | "
                   f"Invalid: {stats['invalid']} | Errors: {stats['errors']} | Rate-limited: {stats['rate_limited']}"))
             if available_list:
-                print(Colorate.Horizontal(cl["txt"], "  Saved to output/roblox_available.txt"))    
+                print(horizontal(cl["txt"], "  Saved to output/roblox_available.txt"))    
             get_inpt("  Press Enter...")
         elif choice == "3":
             break

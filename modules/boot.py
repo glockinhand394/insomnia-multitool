@@ -11,19 +11,18 @@
 import socket, threading, random, os, time, sys
 
 try:
-    from core.display import Theme, Colorate
+    from core.display import Theme
+    from core.terminal import horizontal
 except:
     # fallback if run without core
-    class Theme: 
+    class Theme:
         @staticmethod
         def get_colors(): return {"head":"\x1b[38;2;255;0;255m", "num":"\x1b[38;2;0;255;255m", "txt":"\x1b[38;2;255;255;255m"}
-    class Colorate:
-        @staticmethod
-        def Horizontal(c, t): return f"{c}{t}\x1b[0m"
+    def horizontal(c, t): return f"{c}{t}\x1b[0m"
 
 def _wired_msg(m, s='?'):
     cl = Theme.get_colors()
-    return f" {Colorate.Horizontal(cl['num'], f'[{s}]')} {Colorate.Horizontal(cl['txt'], m)}"
+    return f" {horizontal(cl['num'], f'[{s}]')} {horizontal(cl['txt'], m)}"
 
 class WiredStress:
     def __init__(self, _t, _p, _sz, _th):
@@ -56,7 +55,7 @@ class WiredStress:
 def run_v2():
     cl = Theme.get_colors()
     os.system('cls' if os.name == 'nt' else 'clear')
-    print(Colorate.Horizontal(cl['head'], "\n  [ WIRED STANDALONE STRESSER ]\n"))
+    print(horizontal(cl['head'], "\n  [ WIRED STANDALONE STRESSER ]\n"))
     
     _t = input(_wired_msg("target_ip: "))
     _p = input(_wired_msg("port (0=rnd): "))
@@ -64,7 +63,7 @@ def run_v2():
     _s = int(input(_wired_msg("packet_sz (1250): ")) or 1250)
     _th = int(input(_wired_msg("threads (100): ")) or 100)
     
-    print(Colorate.Horizontal(cl['num'], f"\n  [!] CAUTION: High volume stress for {_t}"))
+    print(horizontal(cl['num'], f"\n  [!] CAUTION: High volume stress for {_t}"))
     if input(_wired_msg("confirm (y/n): ")).lower() != 'y': return
     
     ws = WiredStress(_t, _p, _s, _th)
@@ -74,7 +73,7 @@ def run_v2():
     except KeyboardInterrupt:
         ws.active = False
         _final = (ws.sent_bytes * 8) / 1000000000
-        print(Colorate.Horizontal(cl['num'], f"\n  [!] Terminated. Total: {_final:.3f} Gb"))
+        print(horizontal(cl['num'], f"\n  [!] Terminated. Total: {_final:.3f} Gb"))
     time.sleep(1)
 
 if __name__ == '__main__':

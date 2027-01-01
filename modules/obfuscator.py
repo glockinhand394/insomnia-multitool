@@ -8,10 +8,11 @@
 # Navi Multitool - Developed by glockinhand
 # GitHub: https://github.com/glockinhand394/insomnia-multitool
 
-import zlib, base64, marshal, time, os, tkinter as tk; from tkinter import filedialog; from core.display import Theme, Colorate, get_inpt, print_banner
+import zlib, base64, marshal, time, os, tkinter as tk; from tkinter import filedialog; from core.display import Theme, get_inpt, print_banner
+from core.terminal import horizontal
 
-def _0x1(t): _cl = Theme.get_colors(); print(Colorate.Horizontal(_cl["num"], "  [*] ") + Colorate.Horizontal(_cl["txt"], t))
-def _0x2(t): _cl = Theme.get_colors(); print(Colorate.Horizontal(_cl["num"], "  [!] ") + Colorate.Horizontal(_cl["head"], t))
+def _0x1(t): _cl = Theme.get_colors(); print(horizontal(_cl["num"], "  [*] ") + horizontal(_cl["txt"], t))
+def _0x2(t): _cl = Theme.get_colors(); print(horizontal(_cl["num"], "  [!] ") + horizontal(_cl["head"], t))
 
 def _0x3(c):
     _0x1("compiling bytecode..."); time.sleep(0.3)
@@ -30,7 +31,7 @@ def _0x3(c):
     return "'''\n~ OBFUSCATED BY NAVI ~\n'''\n" + _l + _e
 
 def obfuscator_init():
-    _cl = Theme.get_colors(); print_banner(); print(Colorate.Horizontal(_cl["head"], "  [ PYTHON OBFUSCATOR ]\n"))
+    _cl = Theme.get_colors(); print_banner(); print(horizontal(_cl["head"], "  [ PYTHON OBFUSCATOR ]\n"))
     _0x1("waiting for file selection..."); _rt = tk.Tk(); _rt.withdraw(); _rt.attributes("-topmost", True)
     _f = filedialog.askopenfilename(filetypes=[("Python Files", "*.py")]); _rt.destroy()
     if not _f: _0x2("no file selected."); time.sleep(1.2); return
@@ -41,4 +42,4 @@ def obfuscator_init():
         with open(_on, 'w', encoding='utf-8', errors='ignore') as _h: _h.write(_o)
         _0x1(f"finished: {os.path.basename(_on)}"); os.startfile("output")
     except Exception as _e: _0x2(f"error: {str(_e)}")
-    input(Colorate.Horizontal(_cl["head"], "\n  Press Enter..."))
+    input(horizontal(_cl["head"], "\n  Press Enter..."))

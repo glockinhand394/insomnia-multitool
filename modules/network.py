@@ -9,7 +9,8 @@
 # GitHub: https://github.com/glockinhand394/insomnia-multitool
 
 import socket, threading, requests, os
-from core.display import Colors, Colorate, get_inpt, Theme
+from core.display import Colors, get_inpt, Theme
+from core.terminal import horizontal
 
 def _hp(ip, p, r, i):
     try:
@@ -29,7 +30,7 @@ def do_port_check(ip):
 
 def clone_website(url):
     cl = Theme.get_colors()
-    print(Colorate.Horizontal(cl["head"], f"  [*] Cloning {url} (Structured)..."))
+    print(horizontal(cl["head"], f"  [*] Cloning {url} (Structured)..."))
     try:
         from bs4 import BeautifulSoup
         if not url.startswith("http"): url = "https://" + url
@@ -42,7 +43,7 @@ def clone_website(url):
         }
         r = requests.get(url, timeout=10, headers=_hdrs)
         if r.status_code != 200: 
-            print(Colorate.Horizontal(cl["num"], f"  [!] Status: {r.status_code}"))
+            print(horizontal(cl["num"], f"  [!] Status: {r.status_code}"))
         else:
             _f = url.split("//")[-1].replace("/", "_").replace(".", "_")
             _dir = os.path.join("output", f"clone_{_f}")
@@ -73,6 +74,6 @@ def clone_website(url):
                         except: pass
             
             with open(os.path.join(_dir, "index.html"), "w", encoding="utf-8") as f: f.write(_soup.prettify())
-            print(Colorate.Horizontal(cl["head"], f"  [+] Success! Folder: {_dir}"))
-    except Exception as e: print(Colorate.Horizontal(cl["num"], f"  [!] Error: {e}"))
-    input(Colorate.Horizontal(cl["head"], "\n  Press Enter..."))
+            print(horizontal(cl["head"], f"  [+] Success! Folder: {_dir}"))
+    except Exception as e: print(horizontal(cl["num"], f"  [!] Error: {e}"))
+    input(horizontal(cl["head"], "\n  Press Enter..."))

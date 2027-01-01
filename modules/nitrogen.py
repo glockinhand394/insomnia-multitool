@@ -1,5 +1,6 @@
 import os, requests, random, threading, time
-from core.display import Colors, Colorate, get_inpt, Theme
+from core.display import Colors, get_inpt, Theme
+from core.terminal import horizontal
 
 class Console():        
     def ui(self):
@@ -8,7 +9,7 @@ class Console():
     def printer(self, color, status, code):
         cl = Theme.get_colors()
         with threading.Lock():
-            print(Colorate.Horizontal(color, f" [{status}] ") + Colorate.Horizontal(cl["txt"], f"> discord.gift/{code}"))
+            print(horizontal(color, f" [{status}] ") + horizontal(cl["txt"], f"> discord.gift/{code}"))
 
 class Worker():
     def __init__(self, threads, webhook_url, webhook_username, webhook_avatar, use_proxies, proxy_type, proxies_list):
@@ -82,7 +83,7 @@ def start_generator(threads=None):
 
     if use_proxies:
         proxy_type = get_inpt("Proxy Type (http/socks4/socks5):").lower() or "http"
-        print(Colorate.Horizontal(cl["num"], "  [>] Scraping proxies..."))
+        print(horizontal(cl["num"], "  [>] Scraping proxies..."))
         sources = [
             "https://api.proxyscrape.com/v2/?request=displayproxies&protocol=http&timeout=10000&country=all&ssl=yes&anonymity=all",
             "https://raw.githubusercontent.com/TheSpeedX/SOCKS-List/master/http.txt"
@@ -101,10 +102,10 @@ def start_generator(threads=None):
                         if ":" in line: proxies_list.append(line.strip())
             except: pass
         proxies_list = list(set(proxies_list))
-        print(Colorate.Horizontal(cl["head"], f"  [+] Loaded {len(proxies_list)} proxies."))
+        print(horizontal(cl["head"], f"  [+] Loaded {len(proxies_list)} proxies."))
 
     worker = Worker(threads, webhook_url, webhook_username, webhook_avatar, use_proxies, proxy_type, proxies_list)
-    print(Colorate.Horizontal(cl["head"], f"  [+] Starting {threads} threads... (Ctrl+C to stop)"))
+    print(horizontal(cl["head"], f"  [+] Starting {threads} threads... (Ctrl+C to stop)"))
     try:
         pool = []
         for _ in range(threads):
@@ -114,5 +115,5 @@ def start_generator(threads=None):
         while True:
             time.sleep(1)
     except KeyboardInterrupt:
-        print(Colorate.Horizontal(cl["num"], "\n  [!] Stopped by User."))
-    input(Colorate.Horizontal(cl["head"], "\n  Press Enter to return..."))
+        print(horizontal(cl["num"], "\n  [!] Stopped by User."))
+    input(horizontal(cl["head"], "\n  Press Enter to return..."))

@@ -9,7 +9,8 @@
 # GitHub: https://github.com/glockinhand394/insomnia-multitool
 
 import requests, os, time, random, socket, webbrowser, sys
-from core.display import Theme, Colorate, get_inpt, menu_opts
+from core.display import Theme, get_inpt, menu_opts
+from core.terminal import horizontal
 
 try:
     import phonenumbers
@@ -22,7 +23,7 @@ from modules.lookup import NumberInfo
 
 def _wired_p(m, s='?'):
     c = Theme.get_colors()
-    return f" {Colorate.Horizontal(c['num'], f'[{s}]')} {Colorate.Horizontal(c['txt'], m)}"
+    return f" {horizontal(c['num'], f'[{s}]')} {horizontal(c['txt'], m)}"
 
 
 def TokenInfo(tk):
@@ -45,7 +46,7 @@ def dox_creator():
     cl = Theme.get_colors()
     from core.display import print_banner
     print_banner()
-    print(Colorate.Horizontal(cl["head"], "  [ DOX CREATOR ]\n"))
+    print(horizontal(cl["head"], "  [ DOX CREATOR ]\n"))
     
     # 1:1 Fields from provided code
     by = get_inpt("doxed_by:")
@@ -53,7 +54,7 @@ def dox_creator():
     p1 = get_inpt("first_pseudo:")
     p2 = get_inpt("second_pseudo:")
 
-    print(Colorate.Horizontal(cl["num"], "\n  [ DISCORD INFO ]"))
+    print(horizontal(cl["num"], "\n  [ DISCORD INFO ]"))
     if get_inpt("use_token? (y/n):").lower() == 'y':
         tk = get_inpt("token:")
         un_d, dn_d, id_d, av_d, cr_d, em_d, ph_d, nit_d, fr_d, gc_d, mfa_d = TokenInfo(tk)
@@ -61,13 +62,13 @@ def dox_creator():
         tk = "None"
         un_d, dn_d, id_d, av_d, cr_d, em_d, ph_d, nit_d, fr_d, gc_d, mfa_d = [get_inpt(f"{x}:") for x in ["username","display","id","avatar","created","email","phone","nitro","friends","gifts","mfa"]]
 
-    print(Colorate.Horizontal(cl["num"], "\n  [ IP INFO ]"))
+    print(horizontal(cl["num"], "\n  [ IP INFO ]"))
     ip_pub = get_inpt("public_ip:")
     ip_loc = get_inpt("local_ip:")
     ipv6 = get_inpt("ipv6:")
     vpn = get_inpt("vpn (y/n):")
     
-    print(Colorate.Horizontal(cl["num"], "\n  [ PC INFO ]"))
+    print(horizontal(cl["num"], "\n  [ PC INFO ]"))
     pc_n = get_inpt("pc_name:")
     pc_un = get_inpt("pc_username:")
     pc_dn = get_inpt("pc_display:")
@@ -81,7 +82,7 @@ def dox_creator():
     pc_ram = get_inpt("ram:")
     pc_dsk = get_inpt("disk:")
 
-    print(Colorate.Horizontal(cl["num"], "\n  [ PHONE INFO ]"))
+    print(horizontal(cl["num"], "\n  [ PHONE INFO ]"))
     ph_num = get_inpt("number:")
     ph_brd = get_inpt("brand:")
     res = NumberInfo(ph_num)
@@ -90,7 +91,7 @@ def dox_creator():
     else:
         ph_op, ph_typ, ph_cc, ph_reg, ph_tz = "N/A", "N/A", "N/A", "N/A", "N/A"
 
-    print(Colorate.Horizontal(cl["num"], "\n  [ PERSONAL INFO ]"))
+    print(horizontal(cl["num"], "\n  [ PERSONAL INFO ]"))
     gender = get_inpt("gender:")
     l_name = get_inpt("last_name:")
     f_name = get_inpt("first_name:")
@@ -98,7 +99,7 @@ def dox_creator():
     mother = get_inpt("mother:")
     father = get_inpt("father:")
     
-    print(Colorate.Horizontal(cl["num"], "\n  [ LOCATION ]"))
+    print(horizontal(cl["num"], "\n  [ LOCATION ]"))
     cont = get_inpt("continent:")
     country = get_inpt("country:")
     region = get_inpt("region:")
@@ -106,7 +107,7 @@ def dox_creator():
     city = get_inpt("city:")
     addr = get_inpt("address:")
 
-    print(Colorate.Horizontal(cl["num"], "\n  [ SOCIAL & OTHER ]"))
+    print(horizontal(cl["num"], "\n  [ SOCIAL & OTHER ]"))
     mail = get_inpt("email:")
     pwd = get_inpt("password:")
     other = get_inpt("other:")
@@ -228,21 +229,21 @@ def dox_creator():
            ╚═══════════════════════════════════════════════════════════════════════════════════════╝
     ''')
     
-    print(Colorate.Horizontal(cl["head"], f"\n  [+] Dox created: {path}"))
-    input(Colorate.Horizontal(cl["head"], "\n  Press Enter..."))
+    print(horizontal(cl["head"], f"\n  [+] Dox created: {path}"))
+    input(horizontal(cl["head"], "\n  Press Enter..."))
 
 def dox_tracker():
     cl = Theme.get_colors()
     from core.display import print_banner
     print_banner()
-    print(Colorate.Horizontal(cl["head"], "  [ DOX TRACKER ]\n"))
+    print(horizontal(cl["head"], "  [ DOX TRACKER ]\n"))
     while 1:
         menu_opts({"1": "Username Checker", "2": "Name Search", "99": "Go Back"})
         t = get_inpt("navi@dox:~#")
         if t == '99': break
         if t == '1':
             u = get_inpt("username:")
-            print(Colorate.Horizontal(cl["head"], f"\n  [+] Checking '{u}'...\n"))
+            print(horizontal(cl["head"], f"\n  [+] Checking '{u}'...\n"))
             s = requests.Session()
             s.headers.update({"User-Agent": "Mozilla/5.0"})
             st = {
@@ -252,17 +253,17 @@ def dox_tracker():
                 try:
                     r = s.get(l, timeout=6)
                     if r.status_code == 200:
-                        print(Colorate.Horizontal(cl["head"], f"  [+] FOUND: {n:<12} => {l}"))
+                        print(horizontal(cl["head"], f"  [+] FOUND: {n:<12} => {l}"))
                     else:
-                        print(Colorate.Horizontal(cl["num"], f"  [-] MISSING: {n:<12}"))
+                        print(horizontal(cl["num"], f"  [-] MISSING: {n:<12}"))
                 except:
-                    print(Colorate.Horizontal(cl["num"], f"  [!] ERROR: {n:<12}"))
-            input(Colorate.Horizontal(cl["head"], "\n  Press Enter..."))
+                    print(horizontal(cl["num"], f"  [!] ERROR: {n:<12}"))
+            input(horizontal(cl["head"], "\n  Press Enter..."))
         elif t == '2':
             ln, fn = get_inpt("last_name:"), get_inpt("first_name:")
             q = f"{ln} {fn}".replace(" ", "%20")
-            print(Colorate.Horizontal(cl["head"], "\n  [+] Searching..."))
+            print(horizontal(cl["head"], "\n  [+] Searching..."))
             for u in [f"https://www.facebook.com/search/top/?q={q}", f"https://thatsthem.com/{ln}_{fn}"]:
                 try: webbrowser.open(u)
                 except: pass
-            input(Colorate.Horizontal(cl["head"], "\n  Press Enter..."))
+            input(horizontal(cl["head"], "\n  Press Enter..."))

@@ -5,7 +5,8 @@ import random
 import string
 import json
 from urllib.parse import urlparse
-from core.display import Colorate, Theme
+from core.display import Theme
+from core.terminal import horizontal
 
 def generate_dynamic_ua():
     platforms = ['Windows', 'Android', 'iOS']
@@ -97,7 +98,7 @@ class AsyncEmailBomber:
 
                 if success:
                     self.sent += 1
-                    print(f"  {Colorate.Horizontal(self.cl['num'], '[+]')} {Colorate.Horizontal(self.cl['txt'], f'Sent via {name}')}")
+                    print(f"  {horizontal(self.cl['num'], '[+]')} {horizontal(self.cl['txt'], f'Sent via {name}')}")
                 else:
                     self.failed += 1
             except Exception:
@@ -133,12 +134,12 @@ def run_bomber(target, count, proxy=None):
     bomber = AsyncEmailBomber(target, limit=count, proxy=proxy)
     cl = Theme.get_colors()
     try:
-        print(f"\n  {Colorate.Horizontal(cl['num'], '[*]')} {Colorate.Horizontal(cl['txt'], f'Starting Email Bombing on {target}...')}")
+        print(f"\n  {horizontal(cl['num'], '[*]')} {horizontal(cl['txt'], f'Starting Email Bombing on {target}...')}")
         loop.run_until_complete(bomber.start())
     except KeyboardInterrupt:
         bomber.running = False
         loop.run_until_complete(asyncio.sleep(0.1))
     finally:
         cl = Theme.get_colors()
-        print(f"\n  {Colorate.Horizontal(cl['num'], '[✓]')} {Colorate.Horizontal(cl['txt'], f'Done. Sent: {bomber.sent} | Failed: {bomber.failed}')}")
+        print(f"\n  {horizontal(cl['num'], '[✓]')} {horizontal(cl['txt'], f'Done. Sent: {bomber.sent} | Failed: {bomber.failed}')}")
         loop.close()

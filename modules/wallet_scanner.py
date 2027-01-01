@@ -185,27 +185,28 @@ def trx_address(privkey):
     return base58_check_encode(b'\x41', pkhash)
 
 def _get_theme():
-    from core.display import Colorate, Theme, get_inpt
-    return Colorate, Theme, get_inpt
+    from core.display import Theme, get_inpt
+    from core.terminal import horizontal
+    return horizontal, Theme, get_inpt
 
 def wallet_scanner_init():
-    Colorate, Theme, get_inpt = _get_theme()
+    horizontal, Theme, get_inpt = _get_theme()
     try:
         import aiohttp
         from mnemonic import Mnemonic
     except ImportError:
         import subprocess
         _cl = Theme.get_colors()
-        print(Colorate.Horizontal(_cl["num"], "  [*] Installing required packages (aiohttp, mnemonic)..."))
+        print(horizontal(_cl["num"], "  [*] Installing required packages (aiohttp, mnemonic)..."))
         subprocess.check_call([
             sys.executable, "-m", "pip", "install",
             "aiohttp", "mnemonic", "-q"
         ])
         import aiohttp
         from mnemonic import Mnemonic
-    _run(aiohttp, Mnemonic, Colorate, Theme, get_inpt)
+    _run(aiohttp, Mnemonic, horizontal, Theme, get_inpt)
 
-def _run(aiohttp, Mnemonic, Colorate, Theme, get_inpt):
+def _run(aiohttp, Mnemonic, horizontal, Theme, get_inpt):
     RED     = _PY.red
     GREEN   = _PY.green
     CYAN    = _PY.cyan
@@ -331,16 +332,16 @@ def _run(aiohttp, Mnemonic, Colorate, Theme, get_inpt):
                 if ltc_val > 0: fp = save_wallet("LTC", ltc_addr, ltc_val, m_str, seed_bytes.hex())
                 if trx_val > 0: fp = save_wallet("TRX", trx_addr, trx_val, m_str, seed_bytes.hex())
                 async with print_lock:
-                    print(Colorate.Horizontal(_cl["head"], f"\n  {'█'*68}"))
-                    print(Colorate.Horizontal(_cl["head"], f"  [$$$]  WALLET WITH BALANCE FOUND  [$$$]"))
-                    print(Colorate.Horizontal(_cl["sub"],  f"  {'─'*68}"))
-                    print(Colorate.Horizontal(_cl["num"],  f"  SEED    : ") + Colorate.Horizontal(_cl["txt"], m_str))
-                    print(Colorate.Horizontal(_cl["num"],  f"  ETH/BNB : ") + Colorate.Horizontal(_cl["txt"], f"{eth_addr}  →  ETH:{e_val}  BNB:{b_val}"))
-                    print(Colorate.Horizontal(_cl["num"],  f"  BTC     : ") + Colorate.Horizontal(_cl["txt"], f"{btc_addr}  →  {btc_val}"))
-                    print(Colorate.Horizontal(_cl["num"],  f"  LTC     : ") + Colorate.Horizontal(_cl["txt"], f"{ltc_addr}  →  {ltc_val}"))
-                    print(Colorate.Horizontal(_cl["num"],  f"  TRX     : ") + Colorate.Horizontal(_cl["txt"], f"{trx_addr}  →  {trx_val}"))
-                    print(Colorate.Horizontal(_cl["inp"],  f"  Saved   : {fp}"))
-                    print(Colorate.Horizontal(_cl["head"], f"  {'█'*68}\n"))
+                    print(horizontal(_cl["head"], f"\n  {'█'*68}"))
+                    print(horizontal(_cl["head"], f"  [$$$]  WALLET WITH BALANCE FOUND  [$$$]"))
+                    print(horizontal(_cl["sub"],  f"  {'─'*68}"))
+                    print(horizontal(_cl["num"],  f"  SEED    : ") + horizontal(_cl["txt"], m_str))
+                    print(horizontal(_cl["num"],  f"  ETH/BNB : ") + horizontal(_cl["txt"], f"{eth_addr}  →  ETH:{e_val}  BNB:{b_val}"))
+                    print(horizontal(_cl["num"],  f"  BTC     : ") + horizontal(_cl["txt"], f"{btc_addr}  →  {btc_val}"))
+                    print(horizontal(_cl["num"],  f"  LTC     : ") + horizontal(_cl["txt"], f"{ltc_addr}  →  {ltc_val}"))
+                    print(horizontal(_cl["num"],  f"  TRX     : ") + horizontal(_cl["txt"], f"{trx_addr}  →  {trx_val}"))
+                    print(horizontal(_cl["inp"],  f"  Saved   : {fp}"))
+                    print(horizontal(_cl["head"], f"  {'█'*68}\n"))
             seed_s = m_str[:12] + ".."
             e_s    = f"{eth_addr[:5]}..{eth_addr[-3:]}"
             btc_s  = f"{btc_addr[:5]}..{btc_addr[-3:]}"
@@ -373,15 +374,15 @@ def _run(aiohttp, Mnemonic, Colorate, Theme, get_inpt):
     async def _main(num_workers, word_count):
         _cl = Theme.get_colors()
         os.system("cls" if os.name == "nt" else "clear")
-        print(Colorate.Horizontal(_cl["head"], f"  {'═'*50}"))
-        print(Colorate.Horizontal(_cl["head"], f"  {'':^4}Crypto Wallet Scanner  v3.0"))
-        print(Colorate.Horizontal(_cl["sub"],  f"  {'':^4}ETH  /  BNB  /  BTC  /  LTC  /  TRX"))
-        print(Colorate.Horizontal(_cl["head"], f"  {'═'*50}\n"))
+        print(horizontal(_cl["head"], f"  {'═'*50}"))
+        print(horizontal(_cl["head"], f"  {'':^4}Crypto Wallet Scanner  v3.0"))
+        print(horizontal(_cl["sub"],  f"  {'':^4}ETH  /  BNB  /  BTC  /  LTC  /  TRX"))
+        print(horizontal(_cl["head"], f"  {'═'*50}\n"))
         print(
-            Colorate.Horizontal(_cl["num"], "  Workers : ") +
-            Colorate.Horizontal(_cl["txt"], str(num_workers)) +
-            Colorate.Horizontal(_cl["num"], "   |   Seed Words : ") +
-            Colorate.Horizontal(_cl["txt"], str(word_count)) + "\n"
+            horizontal(_cl["num"], "  Workers : ") +
+            horizontal(_cl["txt"], str(num_workers)) +
+            horizontal(_cl["num"], "   |   Seed Words : ") +
+            horizontal(_cl["txt"], str(word_count)) + "\n"
         )
         connector = aiohttp.TCPConnector(limit=500, limit_per_host=100, ttl_dns_cache=300)
         async with aiohttp.ClientSession(connector=connector) as session:
@@ -391,28 +392,28 @@ def _run(aiohttp, Mnemonic, Colorate, Theme, get_inpt):
 
     _cl = Theme.get_colors()
     os.system("cls" if os.name == "nt" else "clear")
-    print(Colorate.Horizontal(_cl["head"], f"\n  ╔══════════════════════════════════════════╗"))
-    print(Colorate.Horizontal(_cl["sub"],  f"  ║       ETH  BNB  BTC  LTC  TRX            ║"))
-    print(Colorate.Horizontal(_cl["head"], f"  ╚══════════════════════════════════════════╝\n"))
+    print(horizontal(_cl["head"], f"\n  ╔══════════════════════════════════════════╗"))
+    print(horizontal(_cl["sub"],  f"  ║       ETH  BNB  BTC  LTC  TRX            ║"))
+    print(horizontal(_cl["head"], f"  ╚══════════════════════════════════════════╝\n"))
     try:
         w = get_inpt("navi@walletbrute workers (default 50):").strip()
         num_workers = int(w) if w else 50
     except ValueError:
         num_workers = 50
     print()
-    print(Colorate.Horizontal(_cl["head"], "  ┌─────────────────────────────────────────────────────────────┐"))
-    print(Colorate.Horizontal(_cl["txt"],  "  │  Seed Word Count — what's the difference?                   │"))
-    print(Colorate.Horizontal(_cl["sub"],  "  │                                                             │"))
-    print(Colorate.Horizontal(_cl["num"],  "  │  12 words") + Colorate.Horizontal(_cl["txt"], "  →  2^128 combinations  (340 undecillion)        │"))
-    print(Colorate.Horizontal(_cl["txt"],  "  │              Used by: MetaMask, TrustWallet, Coinbase       │"))
-    print(Colorate.Horizontal(_cl["inp"],  "  │              Speed: faster to generate  ✓ recommended       │"))
-    print(Colorate.Horizontal(_cl["sub"],  "  │                                                             │"))
-    print(Colorate.Horizontal(_cl["num"],  "  │  24 words") + Colorate.Horizontal(_cl["txt"], "  →  2^256 combinations  (astronomically more)    │"))
-    print(Colorate.Horizontal(_cl["txt"],  "  │              Used by: Ledger, Trezor (hardware wallets)     │"))
-    print(Colorate.Horizontal(_cl["txt"],  "  │              Speed: slightly slower, fewer targets online   │"))
-    print(Colorate.Horizontal(_cl["sub"],  "  │                                                             │"))
-    print(Colorate.Horizontal(_cl["inp"],  "  │  → Use 12 for scanning. Most funded wallets use 12 words.  │"))
-    print(Colorate.Horizontal(_cl["head"], "  └─────────────────────────────────────────────────────────────┘"))
+    print(horizontal(_cl["head"], "  ┌─────────────────────────────────────────────────────────────┐"))
+    print(horizontal(_cl["txt"],  "  │  Seed Word Count — what's the difference?                   │"))
+    print(horizontal(_cl["sub"],  "  │                                                             │"))
+    print(horizontal(_cl["num"],  "  │  12 words") + horizontal(_cl["txt"], "  →  2^128 combinations  (340 undecillion)        │"))
+    print(horizontal(_cl["txt"],  "  │              Used by: MetaMask, TrustWallet, Coinbase       │"))
+    print(horizontal(_cl["inp"],  "  │              Speed: faster to generate  ✓ recommended       │"))
+    print(horizontal(_cl["sub"],  "  │                                                             │"))
+    print(horizontal(_cl["num"],  "  │  24 words") + horizontal(_cl["txt"], "  →  2^256 combinations  (astronomically more)    │"))
+    print(horizontal(_cl["txt"],  "  │              Used by: Ledger, Trezor (hardware wallets)     │"))
+    print(horizontal(_cl["txt"],  "  │              Speed: slightly slower, fewer targets online   │"))
+    print(horizontal(_cl["sub"],  "  │                                                             │"))
+    print(horizontal(_cl["inp"],  "  │  → Use 12 for scanning. Most funded wallets use 12 words.  │"))
+    print(horizontal(_cl["head"], "  └─────────────────────────────────────────────────────────────┘"))
     try:
         wc = get_inpt("navi@wallet-scanner word-count 12/24 (default 12):").strip()
         word_count = int(wc) if wc in ["12", "24"] else 12
@@ -420,11 +421,11 @@ def _run(aiohttp, Mnemonic, Colorate, Theme, get_inpt):
         word_count = 12
     print()
     print(
-        Colorate.Horizontal(_cl["num"], f"  [*] Starting ") +
-        Colorate.Horizontal(_cl["txt"], str(num_workers)) +
-        Colorate.Horizontal(_cl["num"], " workers with ") +
-        Colorate.Horizontal(_cl["txt"], str(word_count)) +
-        Colorate.Horizontal(_cl["num"], "-word seeds...\n")
+        horizontal(_cl["num"], f"  [*] Starting ") +
+        horizontal(_cl["txt"], str(num_workers)) +
+        horizontal(_cl["num"], " workers with ") +
+        horizontal(_cl["txt"], str(word_count)) +
+        horizontal(_cl["num"], "-word seeds...\n")
     )
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
@@ -437,24 +438,24 @@ def _run(aiohttp, Mnemonic, Colorate, Theme, get_inpt):
         hrs, m  = divmod(mins, 60)
         _cl = Theme.get_colors()
         print()
-        print(Colorate.Horizontal(_cl["head"], f"\n  {'─'*46}"))
-        print(Colorate.Horizontal(_cl["head"], "    SCANNER STOPPED"))
-        print(Colorate.Horizontal(_cl["head"], f"  {'─'*46}"))
+        print(horizontal(_cl["head"], f"\n  {'─'*46}"))
+        print(horizontal(_cl["head"], "    SCANNER STOPPED"))
+        print(horizontal(_cl["head"], f"  {'─'*46}"))
         print(
-            Colorate.Horizontal(_cl["num"], "  Total Scanned : ") +
-            Colorate.Horizontal(_cl["txt"], f"{stats['generated']:,}")
+            horizontal(_cl["num"], "  Total Scanned : ") +
+            horizontal(_cl["txt"], f"{stats['generated']:,}")
         )
         print(
-            Colorate.Horizontal(_cl["num"], "  Total Found   : ") +
-            Colorate.Horizontal(_cl["txt"], str(stats["found"]))
+            horizontal(_cl["num"], "  Total Found   : ") +
+            horizontal(_cl["txt"], str(stats["found"]))
         )
         print(
-            Colorate.Horizontal(_cl["num"], "  Avg Speed     : ") +
-            Colorate.Horizontal(_cl["txt"], f"{rps:.2f} wallets/sec")
+            horizontal(_cl["num"], "  Avg Speed     : ") +
+            horizontal(_cl["txt"], f"{rps:.2f} wallets/sec")
         )
         print(
-            Colorate.Horizontal(_cl["num"], "  Runtime       : ") +
-            Colorate.Horizontal(_cl["txt"], f"{hrs:02d}h {m:02d}m {s:02d}s")
+            horizontal(_cl["num"], "  Runtime       : ") +
+            horizontal(_cl["txt"], f"{hrs:02d}h {m:02d}m {s:02d}s")
         )
-        print(Colorate.Horizontal(_cl["head"], f"  {'─'*46}\n"))
-        input(Colorate.Horizontal(_cl["inp"], "\n  Press Enter to return to menu..."))
+        print(horizontal(_cl["head"], f"  {'─'*46}\n"))
+        input(horizontal(_cl["inp"], "\n  Press Enter to return to menu..."))

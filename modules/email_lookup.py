@@ -9,7 +9,8 @@
 # GitHub: https://github.com/glockinhand394/insomnia-multitool
 
 import dns.resolver, re, time, requests, threading
-from core.display import get_inpt, Colorate, Theme
+from core.display import get_inpt, Theme
+from core.terminal import horizontal
 
 _UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
@@ -87,7 +88,7 @@ def email_lookup_init():
     if not t or '@' not in t: return
     
     d = t.split('@')[-1]
-    print(Colorate.Horizontal(cl["head"], f"  [*] Fetching Intelligence for {t}..."))
+    print(horizontal(cl["head"], f"  [*] Fetching Intelligence for {t}..."))
     
     def _q(domain, type):
         try:
@@ -99,7 +100,7 @@ def email_lookup_init():
     spf_recs = _q(d, 'TXT')
     dmarc = _q(f"_dmarc.{d}", 'TXT')
     
-    _pr = lambda k, v: print(Colorate.Horizontal(cl["num"], f"  {k:<12} -> ") + Colorate.Horizontal(cl["txt"], str(v)))
+    _pr = lambda k, v: print(horizontal(cl["num"], f"  {k:<12} -> ") + horizontal(cl["txt"], str(v)))
     
     s = Scanner(t)
     s.br, s.rep = None, None
@@ -108,7 +109,7 @@ def email_lookup_init():
     for _t in threads: _t.start()
     for _t in threads: _t.join()
 
-    print(f"\n{Colorate.Horizontal(cl['head'], '  [ DOMAIN INTEL ]')}")
+    print(f"\n{horizontal(cl['head'], '  [ DOMAIN INTEL ]')}")
     if mx: _pr("MX Server", mx[0])
     spf = "N/A"
     for _s in spf_recs:
@@ -116,7 +117,7 @@ def email_lookup_init():
     _pr("SPF Record", spf[:50] + "..." if len(spf) > 50 else spf)
     if dmarc: _pr("DMARC", dmarc[0][:50] + "...")
 
-    print(f"\n{Colorate.Horizontal(cl['head'], '  [ BREACH DATA ]')}")
+    print(f"\n{horizontal(cl['head'], '  [ BREACH DATA ]')}")
     if s.br and s.br.get("found"):
         _pr("Breaches", f"{s.br.get('found')} found")
         if s.br.get("sources"):
@@ -128,13 +129,13 @@ def email_lookup_init():
     else: _pr("Breaches", "None found")
 
     if s.rep and isinstance(s.rep, dict):
-        print(f"\n{Colorate.Horizontal(cl['head'], '  [ REPUTATION ]')}")
+        print(f"\n{horizontal(cl['head'], '  [ REPUTATION ]')}")
         _pr("Status", s.rep.get("reputation", "Unknown"))
         _pr("Suspicious", s.rep.get("suspicious", "False"))
         _pr("References", s.rep.get("references", "0"))
 
     if s.f:
-        print(f"\n{Colorate.Horizontal(cl['head'], '  [ SOCIAL FOOTPRINTS ]')}")
-        for plat in s.f: print(Colorate.Horizontal(cl["num"], "  [>] ") + Colorate.Horizontal(cl["txt"], plat))
+        print(f"\n{horizontal(cl['head'], '  [ SOCIAL FOOTPRINTS ]')}")
+        for plat in s.f: print(horizontal(cl["num"], "  [>] ") + horizontal(cl["txt"], plat))
     
-    input(Colorate.Horizontal(cl["head"], "\n  Press Enter..."))
+    input(horizontal(cl["head"], "\n  Press Enter..."))

@@ -9,7 +9,8 @@
 # GitHub: https://github.com/glockinhand394/insomnia-multitool
 
 import os, sys, time, json, hashlib, re, zlib, base64, stat, struct
-from core.display import Colorate, Theme, get_inpt, print_banner
+from core.display import Theme, get_inpt, print_banner
+from core.terminal import horizontal
 
 try: import piexif
 except: piexif = None
@@ -80,9 +81,9 @@ def extract_embedded(p):
 def scan_file(p):
     cl = Theme.get_colors()
     if not os.path.exists(p):
-        print(Colorate.Horizontal(cl["num"], "  [!] File not found."))
+        print(horizontal(cl["num"], "  [!] File not found."))
         return
-    print(Colorate.Horizontal(cl["head"], f"  [+] Scanning: {os.path.basename(p)}..."))
+    print(horizontal(cl["head"], f"  [+] Scanning: {os.path.basename(p)}..."))
     time.sleep(0.5)
     info = {}
     s = os.stat(p)
@@ -119,31 +120,31 @@ def scan_file(p):
             a = mutagen.File(p)
             if a: info["Audio"] = clean_val(dict(a))
         except: pass
-    print(Colorate.Horizontal(cl["head"], "\n  [ RESULTS ]"))
+    print(horizontal(cl["head"], "\n  [ RESULTS ]"))
     for cat, data in info.items():
-        print(Colorate.Horizontal(cl["num"], f"  --- {cat} ---"))
+        print(horizontal(cl["num"], f"  --- {cat} ---"))
         if isinstance(data, dict):
             for k, v in data.items():
                 if isinstance(v, dict): v = "..."
-                print(Colorate.Horizontal(cl["num"], f"    {k}: ") + Colorate.Horizontal(cl["txt"], str(v)))
+                print(horizontal(cl["num"], f"    {k}: ") + horizontal(cl["txt"], str(v)))
         else:
-            print(Colorate.Horizontal(cl["txt"], f"    {data}"))
+            print(horizontal(cl["txt"], f"    {data}"))
     emb = extract_embedded(p)
     if emb:
-        print(Colorate.Horizontal(cl["head"], f"\n  [!] Dumped {len(emb)} possible embedded files to {DUMP_DIR}"))
+        print(horizontal(cl["head"], f"\n  [!] Dumped {len(emb)} possible embedded files to {DUMP_DIR}"))
     if get_inpt("Save report to JSON? (y/n):").lower() == "y":
         out_json = f"output/report_{int(time.time())}.json"
         if not os.path.exists("output"): os.mkdir("output")
         with open(out_json, "w") as f: json.dump(info, f, indent=4)
-        print(Colorate.Horizontal(cl["head"], f"  [>] Saved to {out_json}"))
+        print(horizontal(cl["head"], f"  [>] Saved to {out_json}"))
 
 def metadata_init():
     while True:
         print_banner()
         cl = Theme.get_colors()
-        print(Colorate.Horizontal(cl["head"], "  [ FILE METADATA SCANNER ]\n"))
+        print(horizontal(cl["head"], "  [ FILE METADATA SCANNER ]\n"))
         path = get_inpt("path (or '99' to exit):")
         if path == "99": break
         path = path.replace('"', '').replace("'", "").strip()
         scan_file(path)
-        input(Colorate.Horizontal(cl["head"], "\n  Press Enter to continue..."))
+        input(horizontal(cl["head"], "\n  Press Enter to continue..."))

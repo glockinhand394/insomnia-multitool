@@ -9,6 +9,7 @@
 
 import os, time, sys, re
 from pystyle import Center
+from core.terminal import horizontal
 from core.themes import INSOMNIA_ASCII
 
 def _strip(_t): return re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])').sub('', _t)
@@ -34,14 +35,14 @@ class ModernUI:
                 _start_p = (_tw - _total_w) // 2
                 
                 _res = " " * _start_p
-                _res += _col.Horizontal(_c["num"], _left)
+                _res += horizontal(_c["num"], _left)
                 _res += " " * _pad
-                _res += _col.Horizontal(_c["banner"], line)
+                _res += horizontal(_c["banner"], line)
                 _res += " " * _pad
-                _res += _col.Horizontal(_c["num"], _right)
+                _res += horizontal(_c["num"], _right)
                 print(_res)
             else:
-                print(_col.Horizontal(_c["banner"], Center.XCenter(line)))
+                print(horizontal(_c["banner"], Center.XCenter(line)))
         print("\n")
 
 
@@ -60,11 +61,11 @@ class ModernUI:
         
         _hl = _p
         for _n, _ in _cats: _hl += _n.center(_cw) + "  "
-        print(_col.Horizontal(_c["head"], _hl))
+        print(horizontal(_c["head"], _hl))
         
         _tl = _p
         for _ in _cats: _tl += "┌" + "─" * (_cw - 2) + "┐" + "  "
-        print(_col.Horizontal(_c["num"], _tl))
+        print(horizontal(_c["num"], _tl))
         
         for _i in range(_mx):
             _rl = _p
@@ -73,10 +74,10 @@ class ModernUI:
                     _f = _it[_i]
                     if "]" in _f: _f = f"({_f[_f.find('[')+1:_f.find(']')].zfill(2)}) > {_f[_f.find(']')+1:].strip()}"
                     _pl = _cw - 4 - len(_strip(_f))
-                    _rl += _col.Horizontal(_c["num"], "│ ") + _col.Horizontal(_c["txt"], _f) + " " * _pl + _col.Horizontal(_c["num"], " │") + "  "
-                else: _rl += _col.Horizontal(_c["num"], "│" + " " * (_cw - 2) + "│") + "  "
+                    _rl += horizontal(_c["num"], "│ ") + horizontal(_c["txt"], _f) + " " * _pl + horizontal(_c["num"], " │") + "  "
+                else: _rl += horizontal(_c["num"], "│" + " " * (_cw - 2) + "│") + "  "
             print(_rl)
             
         _bl = _p
         for _ in _cats: _bl += "└" + "─" * (_cw - 2) + "┘" + "  "
-        print(_col.Horizontal(_c["num"], _bl))
+        print(horizontal(_c["num"], _bl))

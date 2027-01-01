@@ -9,7 +9,8 @@
 # GitHub: https://github.com/glockinhand394/insomnia-multitool
 
 import os, sys
-from core.display import Theme, Colorate, get_inpt
+from core.display import Theme, get_inpt
+from core.terminal import horizontal
 
 try:
     import phonenumbers
@@ -21,7 +22,7 @@ except:
 
 def _w_log(m, s='+'):
     c = Theme.get_colors()
-    return f" {Colorate.Horizontal(c['num'], f'[{s}]')} {Colorate.Horizontal(c['txt'], m)}"
+    return f" {horizontal(c['num'], f'[{s}]')} {horizontal(c['txt'], m)}"
 
 def NumberInfo(p_num):
     try:
@@ -39,11 +40,11 @@ def phone_track():
     cl = Theme.get_colors()
     from core.display import print_banner
     print_banner()
-    print(Colorate.Horizontal(cl["head"], "  [ PHONE TRACKER ]\n"))
+    print(horizontal(cl["head"], "  [ PHONE TRACKER ]\n"))
     
     _n = get_inpt("number (ex: +1...):")
     if not _n: return
-    print(Colorate.Horizontal(cl["head"], f"  [*] Fetching data for {_n}...\n"))
+    print(horizontal(cl["head"], f"  [*] Fetching data for {_n}...\n"))
     
     try:
         _p = phonenumbers.parse(_n, None)
@@ -64,9 +65,9 @@ def phone_track():
         }
         
         for _k, _v in _res.items():
-            print(f"  {Colorate.Horizontal(cl['num'], f'{_k:<12}')} : {Colorate.Horizontal(cl['txt'], str(_v))}")
+            print(f"  {horizontal(cl['num'], f'{_k:<12}')} : {horizontal(cl['txt'], str(_v))}")
             
     except Exception as _e:
-        print(Colorate.Horizontal(cl["num"], f"  [!] Error: {_e}"))
+        print(horizontal(cl["num"], f"  [!] Error: {_e}"))
         
-    input(Colorate.Horizontal(cl["head"], "\n  Press Enter..."))
+    input(horizontal(cl["head"], "\n  Press Enter..."))
