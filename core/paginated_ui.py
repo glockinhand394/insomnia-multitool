@@ -18,8 +18,29 @@ try:
 except ImportError:
     psutil = None
 
-from core.display import Theme, Colorate, Colors, clr, get_config
-from core.themes import INSOMNIA_ASCII
+import json
+
+from pystyle import Colorate, Colors
+from core.themes import INSOMNIA_ASCII, THEMES
+
+
+class Theme:
+    @staticmethod
+    def get_colors():
+        return THEMES.get(get_config().get("theme", "blue"), THEMES["blue"])
+
+
+def get_config():
+    try:
+        with open(os.path.join("core", "config.json"), "r", encoding="utf-8") as config_file:
+            data = json.load(config_file)
+            return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def clr():
+    os.system("cls" if os.name == "nt" else "clear")
 
 
 PAGES = [

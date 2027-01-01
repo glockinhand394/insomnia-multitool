@@ -1,4 +1,4 @@
-#  _   _                 _ 
+# _   _                 _ 
 # | \ | |               (_)
 # |  \| | __ ___   __ _  _ 
 # | . ` |/ _` \ \ / /(_)| |
@@ -22,11 +22,12 @@ def scrape_proxies_menu():
     print(Colorate.Horizontal(cl["num"], "  [2] ") + Colorate.Horizontal(cl["txt"], "Scrape SOCKS4 Proxies"))
     print(Colorate.Horizontal(cl["num"], "  [3] ") + Colorate.Horizontal(cl["txt"], "Scrape SOCKS5 Proxies"))
     print(Colorate.Horizontal(cl["num"], "  [4] ") + Colorate.Horizontal(cl["txt"], "Scrape All (HTTP, SOCKS4, SOCKS5)"))
-    print(Colorate.Horizontal(cl["num"], "  [5] ") + Colorate.Horizontal(cl["txt"], "Return"))
+    print(Colorate.Horizontal(cl["num"], "  [5] ") + Colorate.Horizontal(cl["txt"], "Scrape Residential Proxies"))
+    print(Colorate.Horizontal(cl["num"], "  [6] ") + Colorate.Horizontal(cl["txt"], "Return"))
     
     choice = get_inpt("navi@proxyscraper:~# ").strip()
     
-    if choice == "5":
+    if choice == "6":
         return
         
     protocols = []
@@ -38,6 +39,8 @@ def scrape_proxies_menu():
         protocols = ["socks5"]
     elif choice == "4":
         protocols = ["http", "socks4", "socks5"]
+    elif choice == "5":
+        protocols = ["residential"]
     else:
         print(Colorate.Horizontal(cl["num"], "  [!] Invalid Option."))
         time.sleep(1.2)
@@ -86,6 +89,11 @@ def scrape_proxies_menu():
             "https://raw.githubusercontent.com/OfficialPutu/free-proxy/main/socks5.txt",
             "https://raw.githubusercontent.com/saisuiu/Free-Proxy-List/main/socks5.txt",
             "https://raw.githubusercontent.com/Zaeem20/FREE_PROXIES_LIST/master/socks5.txt"
+        ],
+        "residential": [
+            "https://raw.githubusercontent.com/solproxy/sol-free-proxy-list/main/residential.txt",
+            "https://raw.githubusercontent.com/xyzs996/free-proxy-health-list/main/network/residential/data.txt",
+            "https://raw.githubusercontent.com/xyzs996/free-proxy-health-list/main/network/likely-residential/data.txt"
         ]
     }
     

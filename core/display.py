@@ -1,201 +1,107 @@
-#  _____                              _       
-# |_   _|                            (_)      
-#   | |  _ __  ___  ___  _ __ ___  _ _  __ _ 
-#   | | | '_ \/ __|/ _ \| '_ ` _ \| | |/ _` |
-#  _| |_| | | \__ \ (_) | | | | | | | | (_| |
-# |_____|_| |_|___/\___/|_| |_| |_|_|_|\__,_|
-#
-#        S E R V I C E S
-#
-# Insomnia Multitool - Developed by Insomnia Services
-# Discord: https://discord.gg/officialinsomnia
-
+import json
 import os
+import shutil
 import sys
 import time
-import json
-import random
-import shutil
+
+from pystyle import Colors, Colorate
+
+from core.paginated_ui import PaginatedUI
 from core.themes import INSOMNIA_ASCII, THEMES
-from core.modern_ui import ModernUI
 
-user = os.environ.get('USERNAME', 'Unknown') if os.name == 'nt' else os.environ.get('USER', 'Unknown')
-def get_config():
-    try:
-        if os.path.exists("core/config.json"):
-            with open("core/config.json", "r") as f:
-                return json.load(f)
-    except:
-        pass
-    return {}
-
-try:
-    import pystyle
-    from pystyle import Center, System
-except ImportError:
-    print("Please install pystyle: pip install pystyle")
-    sys.exit(1)
-
-class Colors(pystyle.Colors):
-    pass
-
-class Colorate:
-    @staticmethod
-    def Horizontal(color, text, *args, **kwargs):
-        cfg = get_config()
-        if cfg.get("theme", "blue").lower() == "rainbow":
-            return pystyle.Colorate.Horizontal(pystyle.Colors.rainbow, text, *args, **kwargs)
-        if isinstance(color, str):
-            return f"{color}{text}{pystyle.Colors.reset}"
-        return pystyle.Colorate.Horizontal(color, text, *args, **kwargs)
-
-    @staticmethod
-    def Vertical(color, text, *args, **kwargs):
-        cfg = get_config()
-        if cfg.get("theme", "blue").lower() == "rainbow":
-            return pystyle.Colorate.Vertical(pystyle.Colors.rainbow, text, *args, **kwargs)
-        return pystyle.Colorate.Vertical(color, text, *args, **kwargs)
 
 class Theme:
     @staticmethod
     def get_colors():
-        c = get_config().get("theme", "blue").lower()
-        t = THEMES.get(c, THEMES["blue"])
-        return {
-            "banner": t["banner"],
-            "head": t["head"],
-            "num": t["num"],
-            "txt": t["txt"],
-            "sub": t["sub"],
-            "inp": t["inp"]
-        }
+        return THEMES.get(get_config().get("theme", "blue"), THEMES["blue"])
 
     @staticmethod
     def get_matrix_color():
-        c = get_config().get("theme", "blue").lower()
-        if c == "rainbow": return -1
-        m = {"red":196,"purple":93,"green":46,"yellow":226,"pink":201,"cyan":51,"gray":245,"blue":27, "modern_red":196, "modern_purple":93, "insomnia":51, "monochrome":245}
-        return m.get(c, 27)
+        return Theme.get_colors()["head"]
+
+
+class System:
+    @staticmethod
+    def Title(title):
+        try:
+            os.system(f"title {title}")
+        except Exception:
+            pass
+
+
+def get_config():
+    config_path = os.path.join("core", "config.json")
+    try:
+        with open(config_path, "r", encoding="utf-8") as config_file:
+            data = json.load(config_file)
+            return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
 
 def clr():
-    System.Clear()
+    os.system("cls" if os.name == "nt" else "clear")
+
 
 def init_os():
-    cfg = get_config()
-    ver = cfg.get("version", "1.0.0")
-    user = os.environ.get('USERNAME', 'Unknown') if os.name == 'nt' else os.environ.get('USER', 'Unknown')
+    System.Title("Insomnia Multitool")
     try:
-        if os.name == 'nt':
-            os.system('mode con cols=120 lines=38')
-            sys.stdout.write('\x1b[8;38;120t')
-            sys.stdout.flush()
-        else:
-            sys.stdout.write('\x1b[8;38;120t')
-            sys.stdout.flush()
-    except:
-        print("error")
+        os.system("color")
+    except Exception:
         pass
-    System.Title(f"*Insomnia @ {user} ~ v{ver}")
-    cols, rows = shutil.get_terminal_size()
-    if cols < 80:
-        cl = Theme.get_colors()
-        print(Colorate.Horizontal(cl.get("num", ""), f"\n  [!] WARNING: Terminal width is {cols} (less than 80)."))
-        print(Colorate.Horizontal(cl.get("txt", ""), "      For the best experience and alignment, please widen your terminal window!\n"))
-        time.sleep(3.0)
 
-def type_print(text, delay=0.03):
-    cl = Theme.get_colors()
-    sys.stdout.write(Colorate.Horizontal(cl["num"], "  [*] "))
-    [ (sys.stdout.write(Colorate.Horizontal(cl["txt"], c)), sys.stdout.flush(), time.sleep(delay)) for c in text ]
-    sys.stdout.write("\n")
 
-def boot_anim():
-    pic = "\n".join(INSOMNIA_ASCII)
-    cols = Theme.get_colors()
-    for _ in range(2):
-        clr()
-        print(Colorate.Horizontal(cols["banner"], Center.XCenter(pic)))
-        time.sleep(0.25)
-        clr()
-        print(Colorate.Horizontal(cols["head"], Center.XCenter(pic)))
-        time.sleep(0.25)
-        
-    print("\n")
-    user = os.environ.get('USERNAME', 'Unkown') if os.name == 'nt' else os.environ.get('USER', 'Unkown')
-    seq = [
-        f"Booting Insomnia OS [ Node: {user} ]...",
-        "Connecting to the Wired...",
-        "Initializing Insomnia protocol..."
-    ]
-    for s in seq:
-        type_print(s, 0.02)
-        time.sleep(0.1)
-    time.sleep(0.4)
+def get_inpt(prompt=""):
+    colors = Theme.get_colors()
+    return input(Colorate.Horizontal(colors["inp"], prompt))
 
-def matrix_effect(cycles=1, color_id=27):
-    s = shutil.get_terminal_size()
-    cols, rows = s.columns, s.lines
-    chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%\"'#&_(),.;:?!\\|{}<>[]^~"
-    d = [0 for _ in range(cols)]
-    sys.stdout.write("\033[?25l")
-    done, stps = 0, 0
-    while done < cycles:
-        out = "\033[H"
-        for r in range(rows):
-            l = ""
-            for c in range(cols):
-                if d[c] == r: l += "\033[38;5;15m" + random.choice(chars)
-                elif d[c] > r and d[c] - 10 < r:
-                    cid = random.choice([27, 196, 93, 46, 226, 201, 51]) if color_id == -1 else color_id
-                    l += f"\033[38;5;{cid}m" + random.choice(chars)
-                else: l += " "
-            out += l + "\n"
-        for i in range(cols):
-            if d[i] > rows:
-                d[i] = 0
-                if i == 0: done += 1
-            elif d[i] == 0:
-                if random.random() > 0.95: d[i] = 1
-            else: d[i] += 1
-        sys.stdout.write(out)
-        sys.stdout.flush()
-        time.sleep(0.03)
-        stps += 1
-        if stps > (rows * cycles * 2) + 100: break
-    sys.stdout.write("\033[?25h\033[0m\033[2J\033[H")
+
+def menu_opts(items):
+    colors = Theme.get_colors()
+    for key, label in items.items():
+        print(
+            Colorate.Horizontal(colors["num"], f"  [{key}] ")
+            + Colorate.Horizontal(colors["txt"], label)
+        )
+
 
 def print_banner():
-    cfg = get_config()
-    if cfg.get("theme", "blue").lower().startswith("modern"):
-        return ModernUI.print_banner(Colorate, Theme, clr)
+    colors = Theme.get_colors()
+    terminal_width = shutil.get_terminal_size().columns
     clr()
-    cols = Theme.get_colors()
-    logo = "\n".join(INSOMNIA_ASCII)
-    print(Colorate.Horizontal(cols["banner"], Center.XCenter(logo)))
-    print(Colorate.Horizontal(cols["sub"], Center.XCenter("\n~ Present Day, Present Time ~")))
-    print("\n")
-
-def menu_opts(options):
-    cl = Theme.get_colors()
-    _items = list(options.items())
-    for i in range(0, len(_items), 2):
-        k1, v1 = _items[i]
-        _line = Colorate.Horizontal(cl["num"], f"  [{k1}] ") + Colorate.Horizontal(cl["txt"], f"{v1:<25}")
-        if i + 1 < len(_items):
-            k2, v2 = _items[i+1]
-            _line += Colorate.Horizontal(cl["num"], f"  [{k2}] ") + Colorate.Horizontal(cl["txt"], v2)
-        print(_line)
+    print()
+    for line in INSOMNIA_ASCII:
+        print(Colorate.Horizontal(colors["banner"], line.center(terminal_width)))
+    print(Colorate.Horizontal(colors["sub"], "~ Present Day, Present Time ~".center(terminal_width)))
     print()
 
-def get_inpt(prompt=None):
-    if prompt is None:
-        prompt = f"{user}@insomnia:~#"
-    else:
-        prompt = prompt.replace("insomnia@root/", f"{user}@insomnia/")
-        prompt = prompt.replace("insomnia@", f"{user}@insomnia/")
-        prompt = prompt.replace("insomnia@root/", f"{user}@insomnia/")
-        prompt = prompt.replace("insomnia@", f"{user}@insomnia/")
 
-    cl = Theme.get_colors()
-    _prmpt = f"\n  {prompt} "
-    return input(Colorate.Horizontal(cl["inp"], _prmpt))
+def boot_anim():
+    print_banner()
+    time.sleep(0.15)
+
+
+def matrix_effect(duration=1, color=None):
+    color = color or Theme.get_colors()["head"]
+    end = time.monotonic() + max(0, duration)
+    while time.monotonic() < end:
+        print(Colorate.Horizontal(color, "010110101001"), end="", flush=True)
+        time.sleep(0.02)
+    print()
+
+
+__all__ = [
+    "Colors",
+    "Colorate",
+    "PaginatedUI",
+    "System",
+    "Theme",
+    "boot_anim",
+    "clr",
+    "get_config",
+    "get_inpt",
+    "init_os",
+    "matrix_effect",
+    "menu_opts",
+    "print_banner",
+]
