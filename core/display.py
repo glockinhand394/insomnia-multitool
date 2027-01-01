@@ -1,7 +1,6 @@
 import json
 import os
 import shutil
-import sys
 import time
 
 from pystyle import Colors, Colorate
