@@ -8,7 +8,8 @@ spam, service disruption, or unauthorized account/server actions.
 
 import shutil
 
-from core.display import Theme, Colorate, clr, get_inpt
+from core.display import Theme, clr, get_inpt
+from core.terminal import horizontal
 
 HELP_PAGES = [
     {
@@ -229,7 +230,7 @@ def show_help():
         page = HELP_PAGES[page_index]
 
         def draw_border(left, fill, right):
-            print(margin + Colorate.Horizontal(colors["head"], left + fill * inner + right))
+            print(margin + horizontal(colors["head"], left + fill * inner + right))
 
         def draw_line(value=""):
             value = str(value).replace("\t", "    ")
@@ -239,17 +240,17 @@ def show_help():
                 padding = " " * max(0, inner - len(chunk))
                 print(
                     margin
-                    + Colorate.Horizontal(colors["num"], "│")
-                    + Colorate.Horizontal(colors["txt"], chunk)
+                    + horizontal(colors["num"], "│")
+                    + horizontal(colors["txt"], chunk)
                     + padding
-                    + Colorate.Horizontal(colors["num"], "│")
+                    + horizontal(colors["num"], "│")
                 )
 
         title = f" INSOMNIA HELP [{page_index + 1}/{len(HELP_PAGES)}] "
         title = title[:max(1, inner - 4)]
         left_pad = max(0, (inner - len(title)) // 2)
         right_pad = max(0, inner - len(title) - left_pad)
-        print(margin + Colorate.Horizontal(
+        print(margin + horizontal(
             colors["head"], "┌" + "─" * left_pad + title + "─" * right_pad + "┐"
         ))
         draw_line()

@@ -20,7 +20,8 @@ except ImportError:
 
 import json
 
-from pystyle import Colorate, Colors
+from pystyle import Colors
+from core.terminal import horizontal
 from core.themes import INSOMNIA_ASCII, THEMES
 
 
@@ -220,25 +221,25 @@ class PaginatedUI:
 
         for idx, part in enumerate(parts):
             if "►" in part:
-                colored_content += Colorate.Horizontal(
+                colored_content += horizontal(
                     colors["banner"],
                     part
                 )
             else:
-                colored_content += Colorate.Horizontal(
+                colored_content += horizontal(
                     colors["txt"],
                     part
                 )
 
             if idx < len(parts) - 1:
-                colored_content += Colorate.Horizontal(
+                colored_content += horizontal(
                     colors["num"],
                     sep
                 )
 
         print(
             margin +
-            Colorate.Horizontal(colors["num"], top)
+            horizontal(colors["num"], top)
         )
 
         print(
@@ -253,7 +254,7 @@ class PaginatedUI:
 
         print(
             margin +
-            Colorate.Horizontal(colors["num"], bot)
+            horizontal(colors["num"], bot)
         )
 
     @staticmethod
@@ -288,12 +289,12 @@ class PaginatedUI:
 
         print(
             margin +
-            Colorate.Horizontal(colors["head"], top)
+            horizontal(colors["head"], top)
         )
 
         print(
             margin +
-            Colorate.Horizontal(
+            horizontal(
                 colors["num"],
                 "│" + " " * inner + "│"
             )
@@ -341,28 +342,28 @@ class PaginatedUI:
             )
 
             line = (
-                Colorate.Horizontal(
+                horizontal(
                     colors["num"],
                     "│"
                 ) +
-                Colorate.Horizontal(
+                horizontal(
                     colors["num"],
                     opt
                 ) +
-                Colorate.Horizontal(
+                horizontal(
                     colors["txt"],
                     name
                 ) +
-                Colorate.Horizontal(
+                horizontal(
                     colors["num"],
                     name_pad + sep_str
                 ) +
-                Colorate.Horizontal(
+                horizontal(
                     colors["txt"],
                     disp_desc
                 ) +
                 pad_right +
-                Colorate.Horizontal(
+                horizontal(
                     colors["num"],
                     "│"
                 )
@@ -372,7 +373,7 @@ class PaginatedUI:
 
         print(
             margin +
-            Colorate.Horizontal(
+            horizontal(
                 colors["num"],
                 "│" + " " * inner + "│"
             )
@@ -380,7 +381,7 @@ class PaginatedUI:
 
         print(
             margin +
-            Colorate.Horizontal(
+            horizontal(
                 colors["head"],
                 "└" + "─" * inner + "┘"
             )
@@ -431,7 +432,7 @@ class PaginatedUI:
 
         print(
             margin +
-            Colorate.Horizontal(
+            horizontal(
                 colors["num"],
                 "┌" + "─" * inner + "┐"
             )
@@ -439,7 +440,7 @@ class PaginatedUI:
 
         print(
             margin +
-            Colorate.Horizontal(
+            horizontal(
                 colors["txt"],
                 mid
             )
@@ -447,7 +448,7 @@ class PaginatedUI:
 
         print(
             margin +
-            Colorate.Horizontal(
+            horizontal(
                 colors["num"],
                 "└" + "─" * inner + "┘"
             )
@@ -481,7 +482,7 @@ class PaginatedUI:
         tw = shutil.get_terminal_size().columns
 
         print(
-            Colorate.Horizontal(
+            horizontal(
                 colors["num"],
                 small_info.center(tw)
             )
@@ -510,7 +511,7 @@ class PaginatedUI:
 
         for line in logo_lines:
             print(
-                Colorate.Horizontal(
+                horizontal(
                     colors["banner"],
                     margin + line
                 )
@@ -519,7 +520,7 @@ class PaginatedUI:
         print()
 
         print(
-            Colorate.Horizontal(
+            horizontal(
                 colors["sub"],
                 "~ Present Day, Present Time ~".center(tw)
             )
@@ -612,7 +613,7 @@ class PaginatedUI:
 
         print(
             margin +
-            Colorate.Horizontal(
+            horizontal(
                 colors["head"],
                 top_line
             )
@@ -620,7 +621,7 @@ class PaginatedUI:
 
         print(
             margin +
-            Colorate.Horizontal(
+            horizontal(
                 colors["num"],
                 "│" + " " * inner + "│"
             )
@@ -673,26 +674,26 @@ class PaginatedUI:
             )
 
             colored_row = (
-                Colorate.Horizontal(
+                horizontal(
                     colors["num"],
                     "│"
                 ) +
-                Colorate.Horizontal(
+                horizontal(
                     colors["num"],
                     f" [{k1}]"
                 ) +
                 " " +
-                Colorate.Horizontal(
+                horizontal(
                     colors["txt"],
                     f"{val1:<{max_v}}"
                 ) +
                 (
-                    Colorate.Horizontal(
+                    horizontal(
                         colors["num"],
                         f" [{k2}]"
                     ) +
                     " " +
-                    Colorate.Horizontal(
+                    horizontal(
                         colors["txt"],
                         f"{val2:<{max_v2}}"
                     )
@@ -700,7 +701,7 @@ class PaginatedUI:
                     else " " * col_w
                 ) +
                 " " * pad_right +
-                Colorate.Horizontal(
+                horizontal(
                     colors["num"],
                     "│"
                 )
@@ -710,7 +711,7 @@ class PaginatedUI:
 
         print(
             margin +
-            Colorate.Horizontal(
+            horizontal(
                 colors["num"],
                 "│" + " " * inner + "│"
             )
@@ -718,7 +719,7 @@ class PaginatedUI:
 
         print(
             margin +
-            Colorate.Horizontal(
+            horizontal(
                 colors["head"],
                 "└" + "─" * inner + "┘"
             )

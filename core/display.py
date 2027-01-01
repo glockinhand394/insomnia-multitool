@@ -6,6 +6,7 @@ import time
 
 from pystyle import Colors, Colorate
 
+from core.terminal import horizontal
 from core.paginated_ui import PaginatedUI
 from core.themes import INSOMNIA_ASCII, THEMES
 
@@ -53,15 +54,15 @@ def init_os():
 
 def get_inpt(prompt=""):
     colors = Theme.get_colors()
-    return input(Colorate.Horizontal(colors["inp"], prompt))
+    return input(horizontal(colors["inp"], prompt))
 
 
 def menu_opts(items):
     colors = Theme.get_colors()
     for key, label in items.items():
         print(
-            Colorate.Horizontal(colors["num"], f"  [{key}] ")
-            + Colorate.Horizontal(colors["txt"], label)
+            horizontal(colors["num"], f"  [{key}] ")
+            + horizontal(colors["txt"], label)
         )
 
 
@@ -71,8 +72,8 @@ def print_banner():
     clr()
     print()
     for line in INSOMNIA_ASCII:
-        print(Colorate.Horizontal(colors["banner"], line.center(terminal_width)))
-    print(Colorate.Horizontal(colors["sub"], "~ Present Day, Present Time ~".center(terminal_width)))
+        print(horizontal(colors["banner"], line.center(terminal_width)))
+    print(horizontal(colors["sub"], "~ Present Day, Present Time ~".center(terminal_width)))
     print()
 
 
@@ -85,7 +86,7 @@ def matrix_effect(duration=1, color=None):
     color = color or Theme.get_colors()["head"]
     end = time.monotonic() + max(0, duration)
     while time.monotonic() < end:
-        print(Colorate.Horizontal(color, "010110101001"), end="", flush=True)
+        print(horizontal(color, "010110101001"), end="", flush=True)
         time.sleep(0.02)
     print()
 
